@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dodona Manor Welcome Center — 3D Architectural Fly-Through</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- Top-left title & mode bar -->
+    <header class="hud-panel hud-top-left">
+      <div class="brand-row">
+        <div class="brand-badge">GCMIC</div>
+        <div>
+          <h1>Dodona Manor Welcome Center</h1>
+          <p class="subtitle">George C. Marshall International Center · 3D Architectural Tour</p>
+        </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Camera navigation mode">
+        <button id="btn-mode-tour" class="mode-btn active" data-mode="tour">Guided Tour</button>
+        <button id="btn-mode-walk" class="mode-btn" data-mode="walk">Walk / Fly</button>
+        <button id="btn-mode-orbit" class="mode-btn" data-mode="orbit">Orbit / Dollhouse</button>
+      </div>
+    </header>
+
+    <!-- Top-right quick visual toggles -->
+    <aside class="hud-panel hud-top-right">
+      <div class="control-group">
+        <label for="select-lighting">Lighting</label>
+        <select id="select-lighting">
+          <option value="afternoon" selected>Afternoon Sun</option>
+          <option value="morning">Morning Light</option>
+          <option value="golden">Golden Hour</option>
+          <option value="evening">Evening Glow</option>
+        </select>
+      </div>
+
+      <div class="toggle-grid">
+        <button id="btn-toggle-roof" class="chip-btn" title="Cut away roofs for dollhouse floorplan view">
+          Cutaway Roof
+        </button>
+        <button id="btn-toggle-bifolds" class="chip-btn" title="Open or close the lecture hall bi-folding glass walls">
+          Open Bi-Folds
+        </button>
+        <button id="btn-toggle-labels" class="chip-btn active" title="Show or hide 3D room labels">
+          Room Labels
+        </button>
+        <button id="btn-toggle-furniture" class="chip-btn active" title="Show or hide notional furniture and exhibits">
+          Furniture
+        </button>
+        <button id="btn-toggle-basement" class="chip-btn" title="Toggle semi-transparent floor slab to inspect the basement">
+          X-Ray Basement
+        </button>
+        <button id="btn-toggle-minimap" class="chip-btn active" title="Show or hide 2D floorplan radar">
+          Floorplan Map
+        </button>
+      </div>
+
+      <button id="btn-hide-ui" class="chip-btn hide-ui-btn" title="Hide all HUD controls for clean screenshots (H)">
+        Hide Controls (H)
+      </button>
+    </aside>
+
+    <!-- Small translucent restore button shown in upper-right when UI is hidden -->
+    <button id="btn-show-ui" class="show-ui-btn hidden" title="Show HUD controls (H)">
+      Show UI
+    </button>
+
+    <!-- Bottom guided tour bar & room stops -->
+    <nav class="hud-panel hud-bottom" aria-label="Guided tour stops">
+      <div class="tour-header">
+        <div class="tour-stop-info">
+          <span id="stop-counter" class="stop-pill">Stop 1 / 9</span>
+          <strong id="stop-title">South-West Exterior</strong>
+          <span id="stop-desc" class="stop-desc">Bi-folding glass pavilion &amp; heritage board-and-batten gables</span>
+        </div>
+        <div class="tour-nav-btns">
+          <button id="btn-prev-stop" class="nav-btn" title="Previous stop (Left Arrow)">← Prev</button>
+          <button id="btn-play-tour" class="nav-btn primary" title="Auto-fly through all stops">▶ Auto-Fly</button>
+          <button id="btn-next-stop" class="nav-btn" title="Next stop (Right Arrow)">Next →</button>
+        </div>
+      </div>
+
+      <div id="stop-chips" class="stop-chips"></div>
+    </nav>
+
+    <!-- Bottom-right 2D Floorplan Radar / Minimap -->
+    <div id="minimap-panel" class="hud-panel hud-bottom-right">
+      <div class="minimap-title">
+        <span>Ground Floor Plan (A101)</span>
+        <span id="elev-readout">Y: 5.5 ft</span>
+      </div>
+      <canvas id="minimap-canvas" width="210" height="260"></canvas>
+    </div>
+
+    <!-- Walk / Fly controls hint overlay -->
+    <div id="walk-hint" class="walk-hint hidden">
+      <p><strong>Click viewport</strong> to lock mouse look · <strong>WASD / Arrows</strong> move · <strong>Q / E</strong> down / up · <strong>Shift</strong> sprint · <strong>Esc</strong> unlock</p>
+    </div>
+
+    <!-- Orbit hint -->
+    <div id="orbit-hint" class="walk-hint hidden">
+      <p><strong>Left-drag</strong> orbit · <strong>Right-drag</strong> pan · <strong>Scroll</strong> zoom · Use <em>Cutaway Roof</em> to inspect rooms</p>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
