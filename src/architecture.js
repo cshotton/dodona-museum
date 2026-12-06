@@ -206,8 +206,8 @@ function createWindow({ w, h, cols, rows, mats }) {
   return g;
 }
 
-// Build a single panel wood/glass door
-function createDoor({ w, h, hasGlass = false, openAngle = 0, mats }) {
+// Build a single panel wood/glass door (optionally divided-lite glass to match exterior units)
+function createDoor({ w, h, hasGlass = false, dividedLites = false, openAngle = 0, mats }) {
   const g = new THREE.Group();
   const frameT = 0.14;
   const depth = 0.44;
@@ -230,17 +230,28 @@ function createDoor({ w, h, hasGlass = false, openAngle = 0, mats }) {
 
   if (hasGlass) {
     const stileW = 0.22;
+    const botH = dividedLites ? 0.55 : 0.9;
+    const topH = 0.35;
     const sL = makeBox(stileW, lh, 0.14, mats.forestGreen);
     sL.position.set(stileW * 0.5, lh * 0.5, 0);
     const sR = makeBox(stileW, lh, 0.14, mats.forestGreen);
     sR.position.set(lw - stileW * 0.5, lh * 0.5, 0);
-    const botRail = makeBox(lw, 0.9, 0.14, mats.forestGreen);
-    botRail.position.set(lw * 0.5, 0.45, 0);
-    const topRail = makeBox(lw, 0.35, 0.14, mats.forestGreen);
-    topRail.position.set(lw * 0.5, lh - 0.175, 0);
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(lw - stileW * 2, lh - 1.25), mats.glass);
-    glass.position.set(lw * 0.5, 0.9 + (lh - 1.25) * 0.5, 0);
+    const botRail = makeBox(lw, botH, 0.14, mats.forestGreen);
+    botRail.position.set(lw * 0.5, botH * 0.5, 0);
+    const topRail = makeBox(lw, topH, 0.14, mats.forestGreen);
+    topRail.position.set(lw * 0.5, lh - topH * 0.5, 0);
+    const glassH = lh - botH - topH;
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(lw - stileW * 2, glassH), mats.glass);
+    glass.position.set(lw * 0.5, botH + glassH * 0.5, 0);
     leafPivot.add(sL, sR, botRail, topRail, glass);
+
+    if (dividedLites) {
+      for (let k = 1; k <= 3; k++) {
+        const bar = makeBox(lw - stileW * 2, 0.07, 0.12, mats.forestGreen);
+        bar.position.set(lw * 0.5, botH + (k / 4) * glassH, 0);
+        leafPivot.add(bar);
+      }
+    }
   } else {
     const leaf = makeBox(lw, lh, 0.15, mats.forestGreen);
     leaf.position.set(lw * 0.5, lh * 0.5, 0);
@@ -253,6 +264,41 @@ function createDoor({ w, h, hasGlass = false, openAngle = 0, mats }) {
   leafPivot.add(knob);
 
   g.add(leafPivot);
+  return g;
+}
+
+// Build fixed interior divided-lite glass wall panel (A201 Interior Door Notes)
+function createInteriorGlassWall({ w, h = 8.0, mats }) {
+  const g = new THREE.Group();
+  const frameT = 0.15;
+  const depth = 0.42;
+
+  const head = makeBox(w, frameT, depth, mats.forestGreen);
+  head.position.y = h - frameT * 0.5;
+  const sill = makeBox(w, 0.45, depth, mats.forestGreen);
+  sill.position.y = 0.225;
+  const jambL = makeBox(frameT, h, depth, mats.forestGreen);
+  jambL.position.set(-w * 0.5 + frameT * 0.5, h * 0.5, 0);
+  const jambR = makeBox(frameT, h, depth, mats.forestGreen);
+  jambR.position.set(w * 0.5 - frameT * 0.5, h * 0.5, 0);
+  g.add(head, sill, jambL, jambR);
+
+  const innerW = w - frameT * 2;
+  const glassH = h - frameT - 0.45;
+  // Vertical center mullion if wider than 3 ft
+  if (w > 3.2) {
+    const vBar = makeBox(0.08, glassH, 0.14, mats.forestGreen);
+    vBar.position.set(0, 0.45 + glassH * 0.5, 0);
+    g.add(vBar);
+  }
+  for (let k = 1; k <= 3; k++) {
+    const hBar = makeBox(innerW, 0.07, 0.12, mats.forestGreen);
+    hBar.position.set(0, 0.45 + (k / 4) * glassH, 0);
+    g.add(hBar);
+  }
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(innerW, glassH), mats.glass);
+  glass.position.set(0, 0.45 + glassH * 0.5, 0);
+  g.add(glass);
   return g;
 }
 
@@ -613,15 +659,13 @@ export function buildArchitecture(mats) {
   door3.rotation.y = Math.PI * 0.5;
   root.add(door3);
 
-  // 4c. North Wall of Exhibition Space (Z=8.0, X=0..37.75), open portal into Vestibule
+  // 4c. North Wall of Exhibition Space (Z=8.0, X=0..21.75 only)
+  // Vestibule (X=21.75..37.75) opens directly South to the Basement Stairs & Stair Hall
   addWallWithOpenings(root, {
-    x0: 0, z0: 8.0, x1: 37.75, z1: 8.0,
+    x0: 0, z0: 8.0, x1: 21.75, z1: 8.0,
     y0: DIM.slabY, y1: 12.6,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
-    openings: [
-      { u0: 22.8, u1: 32.0, v0: DIM.slabY, v1: 8.5 }, // open passage from Vestibule to Stair Hall & Exhibition
-    ],
   });
 
   // 4d. Exhibition Space West Wall (X=0, Z=8.0..24.38), Double Barn Door #8 (7'-0" x 7'-0")
@@ -838,24 +882,81 @@ export function buildArchitecture(mats) {
   // 5. INTERIOR PARTITIONS (A101)
   // =========================================================
 
-  // Exhibition Space / Lecture-Demo dividing wall (Z=24.38, X=0..23.75)
-  // West half solid (0..13.0), East half wide open portal (13.0..23.75) into Lecture & Lobby
+  // Exhibition Space / Lecture-Demo dividing wall (Z=24.38, X=0..23.75): UNBROKEN solid wall
   addWallWithOpenings(root, {
     x0: 0, z0: 24.38, x1: 23.75, z1: 24.38,
     y0: DIM.slabY, y1: 12.4,
     thickness: 0.5,
     matExterior: mats.drywall, matInterior: mats.drywall,
-    openings: [{ u0: 13.0, u1: 23.2, v0: DIM.slabY, v1: 9.2 }],
   });
 
-  // North Wing internal partition between Exhibition Space & Vestibule/Stair Hall (X=21.75, Z=8..24.38)
+  // Small Duct Chase in NE corner of Lecture/Demonstration Area (X=21.25..23.75, Z=24.38..26.38)
+  const ductChase = makeBox(2.5, DIM.flatCeilingY - DIM.slabY, 2.0, mats.drywall, 4);
+  ductChase.position.set(22.5, (DIM.slabY + DIM.flatCeilingY) * 0.5, 25.38);
+  root.add(ductChase);
+
+  // Lecture/Demo <-> Lobby East Wall (X=23.75, Z=24.38..33.9):
+  //   - Solid behind duct chase (Z=24.38..26.38)
+  //   - Glass door opening outward (East) into Lobby (Z=26.38..29.88)
+  //   - Divided-lite glass wall extending South to NW corner of Restroom (Z=29.88..33.9)
+  addWallWithOpenings(root, {
+    x0: 23.75, z0: 24.38, x1: 23.75, z1: 33.9,
+    y0: DIM.slabY, y1: DIM.flatCeilingY,
+    thickness: 0.42,
+    matExterior: mats.drywall, matInterior: mats.drywall,
+    openings: [
+      { u0: 2.0, u1: 5.5, v0: DIM.slabY, v1: 7.5 },   // Glass door opening outward to Lobby
+      { u0: 5.5, u1: 9.52, v0: DIM.slabY, v1: 8.5 },  // Glass wall connecting to NW corner of Restroom
+    ],
+  });
+  const lectureLobbyDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: true, dividedLites: true, openAngle: -0.65, mats });
+  lectureLobbyDoor.position.set(23.75, DIM.slabY, 26.38 + 1.75);
+  lectureLobbyDoor.rotation.y = Math.PI * 0.5;
+  root.add(lectureLobbyDoor);
+
+  const lectureLobbyGlass = createInteriorGlassWall({ w: 4.02, h: 8.0, mats });
+  lectureLobbyGlass.position.set(23.75, DIM.slabY, 29.88 + 2.01);
+  lectureLobbyGlass.rotation.y = Math.PI * 0.5;
+  root.add(lectureLobbyGlass);
+
+  // Orientation/Exhibition <-> Vestibule & Stairs Wall (X=21.75, Z=8.0..24.38):
+  //   - NE corner (Z=8.7..11.7): Standard solid door opening East into Vestibule
+  //   - Middle (Z=11.7..16.6): Solid partition dividing Orientation Space from Basement Stairs
+  //   - SE corner (Z=16.6..24.0): Divided-lite glass wall + glass door opening inward (West) into Exhibition Space
   addWallWithOpenings(root, {
     x0: 21.75, z0: 8.0, x1: 21.75, z1: 24.38,
     y0: DIM.slabY, y1: DIM.gableEaveY,
     thickness: 0.45,
     matExterior: mats.drywall, matInterior: mats.drywall,
-    openings: [{ u0: 2.0, u1: 14.5, v0: DIM.slabY, v1: 8.8 }], // open gallery archway
+    openings: [
+      { u0: 0.7, u1: 3.7, v0: DIM.slabY, v1: 7.5 },    // NE solid door into Vestibule
+      { u0: 8.6, u1: 12.6, v0: DIM.slabY, v1: 8.5 },   // SE glass wall
+      { u0: 12.6, u1: 16.0, v0: DIM.slabY, v1: 7.5 },  // SE glass door opening inward
+    ],
   });
+  const exhibNeDoor = createDoor({ w: 3.0, h: 7.0, hasGlass: false, openAngle: -0.65, mats });
+  exhibNeDoor.position.set(21.75, DIM.slabY, 8.0 + 2.2);
+  exhibNeDoor.rotation.y = Math.PI * 0.5;
+  root.add(exhibNeDoor);
+
+  const exhibSeGlass = createInteriorGlassWall({ w: 4.0, h: 8.0, mats });
+  exhibSeGlass.position.set(21.75, DIM.slabY, 16.6 + 2.0);
+  exhibSeGlass.rotation.y = Math.PI * 0.5;
+  root.add(exhibSeGlass);
+
+  const exhibSeDoor = createDoor({ w: 3.4, h: 7.0, hasGlass: true, dividedLites: true, openAngle: 0.65, mats });
+  exhibSeDoor.position.set(21.75, DIM.slabY, 20.6 + 1.7);
+  exhibSeDoor.rotation.y = Math.PI * 0.5;
+  root.add(exhibSeDoor);
+
+  // Basement Stairwell Guardrail / Half-Wall along West side of stairs (X=33.2, Z=8.5..22.0) & South end
+  const stairGuardW = makeBox(0.3, 3.5, 13.5, mats.drywall, 4);
+  stairGuardW.position.set(33.2, DIM.slabY + 1.75, 15.25);
+  const stairGuardCap = makeBox(0.42, 0.16, 13.6, mats.timber, 4);
+  stairGuardCap.position.set(33.2, DIM.slabY + 3.55, 15.25);
+  const stairGuardS = makeBox(4.3, 3.5, 0.3, mats.drywall, 4);
+  stairGuardS.position.set(35.35, DIM.slabY + 1.75, 22.0);
+  root.add(stairGuardW, stairGuardCap, stairGuardS);
 
   // Restrooms North Wall (Z=33.9, X=23.75..33.75) with 2 doors
   addWallWithOpenings(root, {
@@ -915,7 +1016,7 @@ export function buildArchitecture(mats) {
   // Loft Floor over Stair Hall / East North Wing (Section 'C': X=21.75..33.2, Z=8.0..24.0 at Y=9.5)
   const loftFloor = makeBox(11.4, 0.35, 16.0, mats.drywall, 4);
   loftFloor.position.set(27.45, 9.5, 16.0);
-  root.add(loftFloor);
+  roofGroup.add(loftFloor);
 
   // =========================================================
   // 7. ROOFS, OVERHANGS & GUTTERS (A103, A201, A202, PDF 2)

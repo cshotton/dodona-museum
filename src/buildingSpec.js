@@ -94,16 +94,16 @@ export const TOUR_STOPS = [
   {
     id: 'lobby',
     title: 'Welcome Lobby',
-    desc: 'Central reception hub linking Exhibition, Lecture Hall, Restrooms & East Walkway',
+    desc: 'Central circulation hub linking Exhibition, Lecture Hall, Restrooms & East Walkway',
     pos: [30.8, 5.6, 26.2],
-    target: [19.0, 5.2, 33.0],
+    target: [21.5, 5.0, 28.5],
   },
   {
     id: 'lecture',
     title: 'Lecture / Demonstration Area',
     desc: '23\'-2" × 30\'-3" assembly hall framed by four 10\'×8\' bi-folding glass walls',
-    pos: [21.0, 5.8, 28.0],
-    target: [7.5, 4.5, 47.0],
+    pos: [17.8, 5.8, 28.5],
+    target: [8.0, 4.5, 45.5],
   },
   {
     id: 'kitchen',

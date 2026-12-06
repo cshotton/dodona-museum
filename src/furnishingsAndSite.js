@@ -185,14 +185,7 @@ export function buildFurnitureAndSite(mats) {
   pSouth.position.set(6.8, 5.2, 24.0);
   furnitureGroup.add(pSouth);
 
-  // 1c. Welcome Lobby: Reception desk & waiting bench
-  const deskMain = box(6.2, 3.3, 2.2, mats.timber);
-  deskMain.position.set(27.0, DIM.slabY + 1.65, 27.5);
-  const deskTop = box(6.5, 0.16, 2.5, mats.trimWhite);
-  deskTop.position.set(27.0, DIM.slabY + 3.35, 27.5);
-  const lobbyBench = createParkBench(mats);
-  lobbyBench.position.set(27.5, DIM.slabY, 32.3);
-  furnitureGroup.add(deskMain, deskTop, lobbyBench);
+  // 1c. Welcome Lobby: kept open per A101 (no reception desk or bench)
 
   // 1d. Catering Kitchen: Stainless counters, fridge, sinks, & Material Lift gate
   const worktop = box(1.8, 3.0, 6.2, mats.stainless);

@@ -48,6 +48,8 @@ export function createMinimap(canvas) {
     drawRect(23.75, DIM.northWingEndZ, 33.75, DIM.lobbyEndZ, 'rgba(100, 145, 112, 0.24)', '#c6d1ca'); // Lobby
     drawRect(23.75, DIM.lobbyEndZ, 33.75, DIM.restroomEndZ, 'rgba(120, 135, 145, 0.25)', '#a2b0a7'); // Restrooms
     drawRect(23.75, DIM.restroomEndZ, 37.75, DIM.southWallZ, 'rgba(182, 110, 75, 0.26)', '#d29e83'); // Kitchen
+    drawRect(21.25, DIM.northWingEndZ, 23.75, DIM.northWingEndZ + 2.0, 'rgba(200, 210, 204, 0.4)', '#c6d1ca'); // NE Duct chase
+    drawRect(33.2, 8.2, 37.5, 22.0, 'rgba(30, 38, 34, 0.6)', '#8ea396'); // Basement stairs
 
     // Room labels
     ctx.fillStyle = 'rgba(235, 242, 238, 0.72)';
