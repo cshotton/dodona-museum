@@ -280,12 +280,13 @@ export function buildFurnitureAndSite(mats) {
     siteGroup.add(bush);
   }
 
-  // Park Benches along East Walk
+  // Park Benches along East Walk (facing inward toward Z=25.5..31.5 entry walkway)
   const bench1 = createParkBench(mats);
   bench1.position.set(49.5, 0.05, 22.8);
-  bench1.rotation.y = Math.PI;
+  bench1.rotation.y = 0;
   const bench2 = createParkBench(mats);
   bench2.position.set(49.5, 0.05, 34.0);
+  bench2.rotation.y = Math.PI;
   siteGroup.add(bench1, bench2);
 
   // Low Path Bollard Lights

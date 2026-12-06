@@ -525,8 +525,8 @@ export function buildArchitecture(mats) {
   bFloor.position.set(37.75 * 0.5, DIM.basementFloorY - 0.25, 8.0 + 46.67 * 0.5);
   basementGroup.add(bFloor);
 
-  // Basement perimeter foundation walls (10" thick)
-  const bWallH = 10.0;
+  // Basement perimeter foundation walls (10" thick, top at grade Y=0.05 so exterior siding covers 0.05..0.50 cleanly)
+  const bWallH = 9.55;
   const bWallY = DIM.basementFloorY + bWallH * 0.5;
   const bwN = makeBox(37.75, bWallH, 0.83, mats.concrete, 8);
   bwN.position.set(37.75 * 0.5, bWallY, 8.42);
@@ -627,7 +627,7 @@ export function buildArchitecture(mats) {
   // 4a. Vestibule North Wall (Z=0, X=24.5..37.75), Window A — extends upward to meet 3:12 shed roof sheathing
   addWallWithOpenings(root, {
     x0: DIM.porchEndX, z0: 0.25, x1: 37.75, z1: 0.25,
-    y0: DIM.slabY, y1: 9.75,
+    y0: 0.05, y1: 9.75,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 3.5, u1: 6.0, v0: 2.6, v1: 7.27 }],
@@ -652,7 +652,7 @@ export function buildArchitecture(mats) {
   // Extended upward to 9.70 + 2.0 slope so it intersects cleanly with the 3:12 shed roof
   addWallWithOpenings(root, {
     x0: DIM.porchEndX, z0: 0, x1: DIM.porchEndX, z1: 8.0,
-    y0: DIM.slabY, y1: 9.7,
+    y0: 0.4, y1: 9.7,
     matExterior: mats.siding, matInterior: mats.drywall,
     openings: [{ u0: 3.0, u1: 6.5, v0: DIM.slabY, v1: 7.5 }],
   });
@@ -688,7 +688,7 @@ export function buildArchitecture(mats) {
   // Extended upward to 12.82 to intersect cleanly with the 12:12 North gable roof
   addWallWithOpenings(root, {
     x0: 0, z0: 8.0, x1: DIM.stairWallX, z1: 8.0,
-    y0: DIM.slabY, y1: 12.82,
+    y0: 0.4, y1: 12.82,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 26.8, u1: 30.3, v0: DIM.slabY, v1: 7.5 }],
@@ -704,7 +704,7 @@ export function buildArchitecture(mats) {
 
   addWallWithOpenings(root, {
     x0: 0.25, z0: 8.0, x1: 0.25, z1: DIM.northWingEndZ,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
+    y0: 0.05, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
     openings: [{ u0: 4.45, u1: 11.45, v0: DIM.slabY, v1: 7.5 }],
   });
@@ -744,7 +744,7 @@ export function buildArchitecture(mats) {
   // 4f. North Wing East Wall: Vestibule section (Z=0..8.0, extended to 9.7+2.0 slope) + Main Wing (Z=8.0..23.9, Window A)
   addWallWithOpenings(root, {
     x0: 37.5, z0: 0, x1: 37.5, z1: 8.0,
-    y0: DIM.slabY, y1: 9.7,
+    y0: 0.05, y1: 9.7,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
   });
@@ -771,7 +771,7 @@ export function buildArchitecture(mats) {
   }
   addWallWithOpenings(root, {
     x0: 37.5, z0: 8.0, x1: 37.5, z1: DIM.northWingEndZ,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
+    y0: 0.05, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 6.7, u1: 9.2, v0: 2.6, v1: 7.27 }],
@@ -784,7 +784,7 @@ export function buildArchitecture(mats) {
   // 4g. Lecture/Demo West Wall (X=0.25, Z=23.9..54.67), Bi-Fold Units #7 & #6 (10'-0" x 8'-0" ea.)
   addWallWithOpenings(root, {
     x0: 0.25, z0: DIM.northWingEndZ, x1: 0.25, z1: 54.67,
-    y0: DIM.slabY, y1: DIM.flatCeilingY,
+    y0: 0.05, y1: DIM.flatCeilingY,
     matExterior: mats.siding, matInterior: mats.drywall,
     openings: [
       { u0: 3.5, u1: 13.5, v0: DIM.slabY, v1: 8.5 }, // Unit #7
@@ -806,7 +806,7 @@ export function buildArchitecture(mats) {
   // 4h. Lecture/Demo South Wall (Z=54.42, X=0..23.75), Bi-Fold Units #5 & #4 (10'-0" x 8'-0" ea.)
   addWallWithOpenings(root, {
     x0: 0, z0: 54.42, x1: 23.75, z1: 54.42,
-    y0: DIM.slabY, y1: DIM.flatCeilingY,
+    y0: 0.05, y1: DIM.flatCeilingY,
     matExterior: mats.siding, matInterior: mats.drywall,
     openings: [
       { u0: 1.3, u1: 11.3, v0: DIM.slabY, v1: 8.5 }, // Unit #5
@@ -827,14 +827,14 @@ export function buildArchitecture(mats) {
   // Centered 3'-6" x 8'-0" glass egress door (#1) flanked by matching 2'-6" sidelites (total 8'-6" centered at Z=29.25)
   addWallWithOpenings(root, {
     x0: 37.5, z0: DIM.northWingEndZ, x1: 37.5, z1: DIM.lobbyEndZ,
-    y0: DIM.slabY, y1: DIM.flatCeilingY,
+    y0: 0.05, y1: DIM.flatCeilingY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 1.1, u1: 9.6, v0: DIM.slabY, v1: 8.5 }],
   });
   addWallWithOpenings(root, {
     x0: 37.5, z0: DIM.lobbyEndZ, x1: 37.5, z1: DIM.restroomEndZ,
-    y0: DIM.slabY, y1: 12.6,
+    y0: 0.05, y1: 12.6,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
   });
@@ -858,7 +858,7 @@ export function buildArchitecture(mats) {
   // 4j. Catering Kitchen East Wall (X=37.5, Z=42.6..54.67), Door #2 (3'-0" x 7'-0" hinged North, opens East)
   addWallWithOpenings(root, {
     x0: 37.5, z0: DIM.restroomEndZ, x1: 37.5, z1: 54.67,
-    y0: DIM.slabY, y1: 12.6,
+    y0: 0.05, y1: 12.6,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 2.5, u1: 5.5, v0: DIM.slabY, v1: 7.5 }],
@@ -876,7 +876,7 @@ export function buildArchitecture(mats) {
   // 4k. Catering Kitchen South Wall (Z=54.42, X=23.75..37.75), Window A + South Gable Window B
   addWallWithOpenings(root, {
     x0: 23.75, z0: 54.42, x1: 37.75, z1: 54.42,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
+    y0: 0.05, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
     openings: [{ u0: 5.75, u1: 8.25, v0: 2.6, v1: 7.27 }],
   });

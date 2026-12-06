@@ -38,14 +38,14 @@ export const DIM = {
 
 // Floor zones (all in feet, relative to X/Z grid)
 export const FLOOR_ZONES = [
-  { id: 'porch', label: 'Porch', x0: 0, x1: 24.5, z0: 0, z1: 8.0, y: 0.42, material: 'brickPaver' },
-  { id: 'vestibule', label: 'Vestibule', x0: 24.5, x1: 37.75, z0: 0, z1: 8.0, y: 0.5, material: 'brickInterior' },
-  { id: 'exhibition', label: 'Orientation / Exhibition', x0: 0, x1: 32.75, z0: 8.0, z1: 23.9, y: 0.5, material: 'brickInterior' },
-  { id: 'stairHall', label: 'Stairway', x0: 32.75, x1: 37.75, z0: 8.0, z1: 23.9, y: 0.5, material: 'brickInterior', stairCutout: { x0: 32.95, x1: 37.25, z0: 8.2, z1: 22.4 } },
-  { id: 'lecture', label: 'Lecture / Demonstration', x0: 0, x1: 23.75, z0: 23.9, z1: 54.67, y: 0.5, material: 'brickInterior' },
-  { id: 'lobby', label: 'Lobby', x0: 23.75, x1: 37.75, z0: 23.9, z1: 34.6, y: 0.5, material: 'brickInterior' },
-  { id: 'restrooms', label: 'Restrooms', x0: 23.75, x1: 37.75, z0: 34.6, z1: 42.6, y: 0.5, material: 'tileRestroom' },
-  { id: 'kitchen', label: 'Catering Kitchen', x0: 23.75, x1: 37.75, z0: 42.6, z1: 54.67, y: 0.5, material: 'tileKitchen' },
+  { id: 'porch', label: 'Porch', x0: 0, x1: 24.26, z0: 0, z1: 7.75, y: 0.42, material: 'brickPaver' },
+  { id: 'vestibule', label: 'Vestibule', x0: 24.5, x1: 37.35, z0: 0.4, z1: 8.0, y: 0.5, material: 'tileTerracotta' },
+  { id: 'exhibition', label: 'Orientation / Exhibition', x0: 0.4, x1: 32.75, z0: 8.15, z1: 23.65, y: 0.5, material: 'pineFloor' },
+  { id: 'stairHall', label: 'Stairway', x0: 32.75, x1: 37.35, z0: 8.0, z1: 23.65, y: 0.5, material: 'tileTerracotta', stairCutout: { x0: 32.95, x1: 37.25, z0: 8.2, z1: 22.4 } },
+  { id: 'lecture', label: 'Lecture / Demonstration', x0: 0.4, x1: 23.75, z0: 23.65, z1: 54.28, y: 0.5, material: 'pineFloor' },
+  { id: 'lobby', label: 'Lobby', x0: 23.75, x1: 37.35, z0: 23.65, z1: 34.6, y: 0.5, material: 'tileTerracotta' },
+  { id: 'restrooms', label: 'Restrooms', x0: 23.75, x1: 37.35, z0: 34.6, z1: 42.6, y: 0.5, material: 'tileRestroom' },
+  { id: 'kitchen', label: 'Catering Kitchen', x0: 23.75, x1: 37.35, z0: 42.6, z1: 54.28, y: 0.5, material: 'tileTerracotta' },
   { id: 'westApron', label: 'West Brick Apron', x0: -4.0, x1: 0, z0: 23.9, z1: 54.67, y: 0.08, material: 'brickPaver' },
   { id: 'southApron', label: 'South Brick Apron', x0: -4.0, x1: 24.0, z0: 54.67, z1: 58.67, y: 0.08, material: 'brickPaver' },
 ];
@@ -94,9 +94,9 @@ export const TOUR_STOPS = [
   {
     id: 'lobby',
     title: 'Welcome Lobby',
-    desc: 'Central circulation hub linking Orientation Hall, Lecture Hall, Restrooms & East Walkway',
-    pos: [31.8, 5.6, 26.8],
-    target: [23.0, 5.0, 28.5],
+    desc: 'From the East entry looking across the Lobby toward both Restroom doors & Classroom glass entry',
+    pos: [36.4, 5.6, 25.4],
+    target: [29.5, 4.7, 33.8],
   },
   {
     id: 'lecture',
@@ -104,6 +104,13 @@ export const TOUR_STOPS = [
     desc: '23\'-2" × 30\'-3" assembly hall framed by four 10\'×8\' bi-folding glass walls',
     pos: [17.8, 5.8, 28.5],
     target: [8.0, 4.5, 45.5],
+  },
+  {
+    id: 'toth-hall-sw',
+    title: 'Toth Financial Hall (SW View)',
+    desc: 'From the SW classroom corner looking across seating toward Toth Financial Hall & the Lobby glass door',
+    pos: [3.2, 5.8, 52.0],
+    target: [14.5, 5.4, 27.5],
   },
   {
     id: 'kitchen',

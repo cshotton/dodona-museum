@@ -84,20 +84,71 @@ export function createMaterials() {
   }
   const brickTex = toTexture(brickCanvas, 1, 1, true);
 
-  // 4. Kitchen / Restroom Ceramic Tile
+  // 4. Warm Fired-Clay Terra Cotta Tile (Vestibule, Entryway/Lobby, Stair Hall, Kitchen)
   const { canvas: tileCanvas, ctx: tileCtx } = makeCanvas(512, 512);
-  tileCtx.fillStyle = '#6c5f55';
+  tileCtx.fillStyle = '#6f6156'; // grout joints
   tileCtx.fillRect(0, 0, 512, 512);
-  const tGrid = 8;
+  const tGrid = 8; // 8x8 tiles per 4' repeat = 6"x6" quarry tiles
   const tSize = 512 / tGrid;
+  const terraPalette = [
+    [186, 102, 68],
+    [176, 94, 61],
+    [194, 110, 74],
+    [168, 88, 57],
+    [182, 99, 65],
+  ];
   for (let r = 0; r < tGrid; r++) {
     for (let c = 0; c < tGrid; c++) {
-      const v = 175 + ((r * 3 + c * 5) % 14);
-      tileCtx.fillStyle = `rgb(${v}, ${v - 28}, ${v - 46})`;
-      tileCtx.fillRect(c * tSize + 2, r * tSize + 2, tSize - 4, tSize - 4);
+      const [tr, tg, tb] = terraPalette[(r * 5 + c * 3) % terraPalette.length];
+      tileCtx.fillStyle = `rgb(${tr}, ${tg}, ${tb})`;
+      tileCtx.fillRect(c * tSize + 2.5, r * tSize + 2.5, tSize - 5, tSize - 5);
+      // Subtle kiln edge highlight
+      tileCtx.strokeStyle = 'rgba(235, 165, 130, 0.16)';
+      tileCtx.lineWidth = 1.5;
+      tileCtx.strokeRect(c * tSize + 3.5, r * tSize + 3.5, tSize - 7, tSize - 7);
     }
   }
   const terraTileTex = toTexture(tileCanvas, 1, 1, true);
+
+  // 4b. Warm Heart-Pine Plank Floor (Orientation/Exhibition Space & Lecture/Classroom)
+  const { canvas: pineCanvas, ctx: pineCtx } = makeCanvas(512, 512);
+  pineCtx.fillStyle = '#c89b62';
+  pineCtx.fillRect(0, 0, 512, 512);
+  const numPlanks = 8; // 8 planks per 4' repeat = 6" wide boards
+  const plankH = 512 / numPlanks;
+  const pineTones = ['#cca067', '#c29359', '#d2a76f', '#bc8d53', '#c89a60', '#d0a36a'];
+  for (let p = 0; p < numPlanks; p++) {
+    const py = p * plankH;
+    pineCtx.fillStyle = pineTones[(p * 3 + 1) % pineTones.length];
+    pineCtx.fillRect(0, py, 512, plankH);
+
+    // Fine wood grain lines along board length
+    for (let g = 0; g < 10; g++) {
+      const gy = py + 4 + ((g * 6) % (plankH - 6));
+      pineCtx.fillStyle = g % 2 === 0 ? 'rgba(130, 82, 36, 0.14)' : 'rgba(242, 205, 148, 0.16)';
+      pineCtx.fillRect(0, gy, 512, 1.5);
+    }
+
+    // Staggered butt joint per plank
+    const jointX = ((p * 173 + 90) % 440) + 36;
+    pineCtx.fillStyle = 'rgba(78, 48, 22, 0.52)';
+    pineCtx.fillRect(jointX, py, 2, plankH);
+
+    // Subtle knot every couple of boards
+    if (p % 3 === 1) {
+      const kx = ((jointX + 190) % 440) + 36;
+      const ky = py + plankH * 0.5;
+      pineCtx.fillStyle = 'rgba(112, 68, 30, 0.34)';
+      pineCtx.beginPath();
+      pineCtx.ellipse(kx, ky, 7, 3.5, 0.1, 0, Math.PI * 2);
+      pineCtx.fill();
+    }
+
+    // Crisp dark plank seam
+    pineCtx.fillStyle = 'rgba(72, 44, 19, 0.45)';
+    pineCtx.fillRect(0, py, 512, 2);
+  }
+  const pineFloorTex = toTexture(pineCanvas, 1, 1, true);
 
   // 5. Lush Grass Ground Texture
   const { canvas: grassCanvas, ctx: grassCtx } = makeCanvas(512, 512);
@@ -173,10 +224,20 @@ export function createMaterials() {
       roughness: 0.88,
       metalness: 0.02,
     }),
+    tileTerracotta: new THREE.MeshStandardMaterial({
+      map: terraTileTex,
+      roughness: 0.62,
+      metalness: 0.04,
+    }),
     tileKitchen: new THREE.MeshStandardMaterial({
       map: terraTileTex,
-      roughness: 0.65,
-      metalness: 0.05,
+      roughness: 0.62,
+      metalness: 0.04,
+    }),
+    pineFloor: new THREE.MeshStandardMaterial({
+      map: pineFloorTex,
+      roughness: 0.56,
+      metalness: 0.03,
     }),
     tileRestroom: new THREE.MeshStandardMaterial({
       color: 0xd6cfc4,
