@@ -189,26 +189,32 @@ export function buildFurnitureAndSite(mats) {
 
   // 1c. Welcome Lobby: kept open per A101 (no reception desk or bench)
 
-  // 1d. Catering Kitchen: Stainless counters, fridge, sinks, & Material Lift gate
-  const worktop = box(1.8, 3.0, 6.2, mats.stainless);
-  worktop.position.set(25.0, DIM.slabY + 1.5, 46.8);
-  const eastCounter = box(2.2, 3.0, 7.0, mats.stainless);
-  eastCounter.position.set(36.0, DIM.slabY + 1.5, 48.2);
-  const fridge = box(3.0, 6.8, 2.8, mats.stainless);
-  fridge.position.set(26.0, DIM.slabY + 3.4, 44.2);
-  const liftEnclosure = box(5.2, 7.5, 4.2, mats.steel);
-  liftEnclosure.position.set(31.2, DIM.slabY + 3.75, 52.0);
-  furnitureGroup.add(worktop, eastCounter, fridge, liftEnclosure);
+  // 1d. Catering Kitchen (per A101): North wall REFR + 2'-0" counter/sinks + floor-level Material Lift (9'-6" x 4'-6")
+  const fridge = box(2.6, 6.8, 2.2, mats.stainless);
+  fridge.position.set(25.3, DIM.slabY + 3.4, DIM.restroomEndZ + 1.3);
+  const northCounter = box(10.5, 3.0, 2.0, mats.stainless);
+  northCounter.position.set(32.0, DIM.slabY + 1.5, DIM.restroomEndZ + 1.2);
+  // Flush floor-level Material Lift platform + safety curb (9'-6" x 4'-6")
+  const liftPlate = box(9.5, 0.14, 4.5, mats.steel);
+  liftPlate.position.set(31.2, DIM.slabY + 0.06, 51.3);
+  const liftCurb = box(9.7, 0.24, 4.7, mats.concrete);
+  liftCurb.position.set(31.2, DIM.slabY + 0.02, 51.3);
+  furnitureGroup.add(fridge, northCounter, liftCurb, liftPlate);
 
-  // 1e. Restrooms: Lavatories, mirrors, toilets
-  for (const rx of [25.4, 30.8]) {
-    const sink = box(1.8, 0.8, 1.4, mats.trimWhite);
-    sink.position.set(rx + 1.7, 2.8, DIM.lobbyEndZ + 1.1);
-    const mirror = box(1.6, 2.6, 0.1, mats.stainless);
-    mirror.position.set(rx + 1.7, 4.8, DIM.lobbyEndZ + 0.35);
-    const toilet = box(1.4, 1.5, 2.2, mats.trimWhite);
-    toilet.position.set(rx, DIM.slabY + 0.75, DIM.restroomEndZ - 1.8);
+  // 1e. Restrooms (re-centered 6'-6" x 7'-10" each, X=23.75..37.5) & Drinking Fountains (DF)
+  for (const wallX of [24.0, 31.0]) {
+    const sink = box(1.4, 0.8, 1.8, mats.trimWhite);
+    sink.position.set(wallX + 0.7, 2.8, DIM.lobbyEndZ + 1.8);
+    const mirror = box(0.1, 2.6, 1.6, mats.stainless);
+    mirror.position.set(wallX + 0.08, 4.8, DIM.lobbyEndZ + 1.8);
+    const toilet = box(2.2, 1.5, 1.4, mats.trimWhite);
+    toilet.position.set(wallX + 1.2, DIM.slabY + 0.75, DIM.restroomEndZ - 1.5);
     furnitureGroup.add(sink, mirror, toilet);
+  }
+  for (const dfx of [31.5, 32.8]) {
+    const df = box(1.0, 0.9, 1.1, mats.stainless);
+    df.position.set(dfx, 2.8, DIM.lobbyEndZ - 0.65);
+    furnitureGroup.add(df);
   }
 
   // =========================================================
@@ -250,6 +256,7 @@ export function buildFurnitureAndSite(mats) {
     siteGroup.add(walk);
   };
 
+  addWalk(37.75, 43.0, 23.9, 49.0); // East brick walkway flush against Lobby, Restrooms & Kitchen door
   addWalk(37.75, 76, 25.5, 31.5); // East entry walk
   addWalk(43, 48.5, -24, 25.5); // North-East walkway
   addWalk(43, 48.5, 31.5, 78); // South-East walkway
@@ -291,7 +298,7 @@ export function buildFurnitureAndSite(mats) {
   for (const [lx, lz] of [
     [42.2, 25.0], [54.0, 25.0], [66.0, 25.0],
     [42.2, 32.0], [54.0, 32.0], [66.0, 32.0],
-    [42.2, 6.0], [42.2, 48.0],
+    [42.2, 6.0], [44.0, 49.5],
   ]) {
     const post = box(0.35, 2.4, 0.35, bollardMat);
     post.position.set(lx, 1.2, lz);

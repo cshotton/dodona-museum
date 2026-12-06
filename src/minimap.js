@@ -45,8 +45,9 @@ export function createMinimap(canvas) {
     drawRect(0, 8.0, DIM.stairWallX, DIM.northWingEndZ, 'rgba(100, 145, 112, 0.25)', '#c6d1ca'); // Exhibition (31'-8" x 14'-10")
     drawRect(DIM.stairWallX, 8.0, 37.75, DIM.northWingEndZ, 'rgba(30, 38, 34, 0.6)', '#8ea396'); // Stairway
     drawRect(0, DIM.northWingEndZ, 23.75, DIM.southWallZ, 'rgba(84, 158, 120, 0.26)', '#6ad499'); // Lecture
-    drawRect(23.75, DIM.northWingEndZ, DIM.recessedEastX, DIM.lobbyEndZ, 'rgba(100, 145, 112, 0.24)', '#c6d1ca'); // Lobby
-    drawRect(23.75, DIM.lobbyEndZ, DIM.recessedEastX, DIM.restroomEndZ, 'rgba(120, 135, 145, 0.25)', '#a2b0a7'); // Restrooms
+    drawRect(23.75, DIM.northWingEndZ, 37.75, DIM.lobbyEndZ, 'rgba(100, 145, 112, 0.24)', '#c6d1ca'); // Lobby (flush East)
+    drawRect(23.75, DIM.lobbyEndZ, 37.75, DIM.restroomEndZ, 'rgba(120, 135, 145, 0.25)', '#a2b0a7'); // Restrooms (centered)
+    drawRect(30.75, DIM.lobbyEndZ, 30.75, DIM.restroomEndZ, 'rgba(162, 176, 167, 0.5)', '#a2b0a7'); // Restroom center divider
     drawRect(23.75, DIM.restroomEndZ, 37.75, DIM.southWallZ, 'rgba(182, 110, 75, 0.26)', '#d29e83'); // Kitchen
     drawRect(21.75, DIM.northWingEndZ, 23.75, DIM.northWingEndZ + 3.3, 'rgba(200, 210, 204, 0.4)', '#c6d1ca'); // NE Duct chase
 
