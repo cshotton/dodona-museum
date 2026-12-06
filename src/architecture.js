@@ -267,8 +267,8 @@ function createDoor({ w, h, hasGlass = false, dividedLites = false, openAngle = 
   return g;
 }
 
-// Build fixed interior divided-lite glass wall panel (A201 Interior Door Notes)
-function createInteriorGlassWall({ w, h = 8.0, mats }) {
+// Build fixed interior glass sidelite/wall panel (Section 'A': 7'-0" tall, clean full-pane or divided-lite)
+function createInteriorGlassWall({ w, h = 7.0, dividedLites = false, mats }) {
   const g = new THREE.Group();
   const frameT = 0.15;
   const depth = 0.42;
@@ -285,16 +285,17 @@ function createInteriorGlassWall({ w, h = 8.0, mats }) {
 
   const innerW = w - frameT * 2;
   const glassH = h - frameT - 0.45;
-  // Vertical center mullion if wider than 3 ft
-  if (w > 3.2) {
+  if (w > 4.5) {
     const vBar = makeBox(0.08, glassH, 0.14, mats.forestGreen);
     vBar.position.set(0, 0.45 + glassH * 0.5, 0);
     g.add(vBar);
   }
-  for (let k = 1; k <= 3; k++) {
-    const hBar = makeBox(innerW, 0.07, 0.12, mats.forestGreen);
-    hBar.position.set(0, 0.45 + (k / 4) * glassH, 0);
-    g.add(hBar);
+  if (dividedLites) {
+    for (let k = 1; k <= 3; k++) {
+      const hBar = makeBox(innerW, 0.07, 0.12, mats.forestGreen);
+      hBar.position.set(0, 0.45 + (k / 4) * glassH, 0);
+      g.add(hBar);
+    }
   }
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(innerW, glassH), mats.glass);
   glass.position.set(0, 0.45 + glassH * 0.5, 0);
@@ -900,23 +901,23 @@ export function buildArchitecture(mats) {
 
   // South Wall of Orientation/Exhibition Space (Z=23.65, extending X=0..32.75 to Stairway):
   //   - Solid & unbroken along Lecture/Demo (X=0..23.75) and short stub (X=23.75..26.5)
-  //   - SE Corner (X=26.5..32.5): Glass partition (26.5..29.0) + 3'-6" Glass Door #2 opening INWARD (North)
+  //   - SE Corner (X=26.5..32.5): 7'-0" Glass partition (26.5..29.0) + 3'-6" x 7'-0" Glass Door #2 opening INWARD (North)
   addWallWithOpenings(root, {
     x0: 0, z0: DIM.northWingEndZ - 0.25, x1: DIM.stairWallX, z1: DIM.northWingEndZ - 0.25,
     y0: DIM.slabY, y1: 12.4,
     thickness: 0.5,
     matExterior: mats.drywall, matInterior: mats.drywall,
     openings: [
-      { u0: 26.5, u1: 29.0, v0: DIM.slabY, v1: 8.5 }, // SE Glass partition
-      { u0: 29.0, u1: 32.5, v0: DIM.slabY, v1: 7.5 }, // SE Glass door #2 opening inward
+      { u0: 26.5, u1: 29.0, v0: DIM.slabY, v1: 7.5 }, // SE 7'-0" Glass partition
+      { u0: 29.0, u1: 32.5, v0: DIM.slabY, v1: 7.5 }, // SE 7'-0" Glass door #2 opening inward
     ],
   });
-  const exhibSeGlass = createInteriorGlassWall({ w: 2.5, h: 8.0, mats });
+  const exhibSeGlass = createInteriorGlassWall({ w: 2.5, h: 7.0, dividedLites: false, mats });
   exhibSeGlass.position.set(27.75, DIM.slabY, DIM.northWingEndZ - 0.25);
   root.add(exhibSeGlass);
 
   // Hinged on East jamb (32.5) swinging North-West (inward into Orientation Space)
-  const exhibSeDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: true, dividedLites: true, openAngle: -0.65, mats });
+  const exhibSeDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: true, dividedLites: false, openAngle: -0.65, mats });
   exhibSeDoor.position.set(30.75, DIM.slabY, DIM.northWingEndZ - 0.25);
   exhibSeDoor.rotation.y = Math.PI;
   root.add(exhibSeDoor);
@@ -959,8 +960,8 @@ export function buildArchitecture(mats) {
 
   // Lecture/Demo <-> Lobby East Wall (X=23.75, Z=23.9..34.6):
   //   - Solid behind duct chase (Z=23.9..27.2)
-  //   - Glass door #1 opening outward (East) into Lobby (Z=27.2..30.7)
-  //   - Divided-lite glass wall extending South to NW corner of Restroom (Z=30.7..34.6)
+  //   - 3'-6" x 7'-0" Glass door #1 hinged on NORTH (left) jamb, opening outward (East) into Lobby (Z=27.2..30.7)
+  //   - Matching 7'-0" clear glass sidelite extending South to NW corner of Restroom (Z=30.7..34.6)
   addWallWithOpenings(root, {
     x0: 23.75, z0: DIM.northWingEndZ, x1: 23.75, z1: DIM.lobbyEndZ,
     y0: DIM.slabY, y1: DIM.flatCeilingY,
@@ -968,17 +969,17 @@ export function buildArchitecture(mats) {
     matExterior: mats.drywall, matInterior: mats.drywall,
     openings: [
       { u0: 3.3, u1: 6.8, v0: DIM.slabY, v1: 7.5 },   // Glass door opening outward to Lobby
-      { u0: 6.8, u1: 10.7, v0: DIM.slabY, v1: 8.5 },  // Glass wall connecting to NW corner of Restroom
+      { u0: 6.8, u1: 10.7, v0: DIM.slabY, v1: 7.5 },  // 7'-0" Glass wall connecting to NW corner of Restroom
     ],
   });
-  const lectureLobbyDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: true, dividedLites: true, openAngle: -0.65, mats });
+  const lectureLobbyDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: true, dividedLites: false, openAngle: 0.65, mats });
   lectureLobbyDoor.position.set(23.75, DIM.slabY, DIM.northWingEndZ + 5.05);
-  lectureLobbyDoor.rotation.y = Math.PI * 0.5;
+  lectureLobbyDoor.rotation.y = -Math.PI * 0.5; // hinge at North (left) side, swings East into Lobby
   root.add(lectureLobbyDoor);
 
-  const lectureLobbyGlass = createInteriorGlassWall({ w: 3.9, h: 8.0, mats });
+  const lectureLobbyGlass = createInteriorGlassWall({ w: 3.9, h: 7.0, dividedLites: false, mats });
   lectureLobbyGlass.position.set(23.75, DIM.slabY, DIM.northWingEndZ + 8.75);
-  lectureLobbyGlass.rotation.y = Math.PI * 0.5;
+  lectureLobbyGlass.rotation.y = -Math.PI * 0.5;
   root.add(lectureLobbyGlass);
 
   // Restrooms North Wall (Z=34.6, X=23.75..34.75) with 2 doors
@@ -1010,14 +1011,13 @@ export function buildArchitecture(mats) {
     matExterior: mats.drywall, matInterior: mats.drywall,
   });
 
-  // Lecture/Demo <-> Restrooms & Catering Kitchen wall (X=23.75, Z=34.6..54.67)
+  // Lecture/Demo <-> Restrooms & Catering Kitchen wall (X=23.75, Z=34.6..54.67) — solid wall + Kitchen entry door (Section 'A')
   addWallWithOpenings(root, {
     x0: 23.75, z0: DIM.lobbyEndZ, x1: 23.75, z1: 54.67,
     y0: DIM.slabY, y1: 10.0,
     thickness: 0.45,
     matExterior: mats.drywall, matInterior: mats.drywall,
     openings: [
-      { u0: 9.2, u1: 14.2, v0: 3.6, v1: 7.5 }, // serving counter pass-through
       { u0: 15.5, u1: 18.8, v0: DIM.slabY, v1: 7.5 }, // kitchen entry door
     ],
   });
