@@ -548,22 +548,22 @@ export function buildArchitecture(mats) {
   liftDeck.position.set(30.8, DIM.basementFloorY + 0.18, 51.8);
   basementGroup.add(liftWall, liftDeck);
 
-  // Basement 17-riser staircase (descending North->South along East wall X=33.5..37.1, Z=8.5..22.5)
+  // Basement 17-riser staircase (descending North->South along East wall X=33.0..37.2, Z=8.4..22.6)
   const steps = 17;
-  const runTotal = 14.0;
+  const runTotal = 14.2;
   const riseTotal = 10.0;
   for (let s = 0; s < steps; s++) {
-    const tread = makeBox(3.4, riseTotal / steps, runTotal / steps + 0.08, mats.timber, 4);
+    const tread = makeBox(4.0, riseTotal / steps, runTotal / steps + 0.08, mats.timber, 4);
     tread.position.set(
-      35.2,
+      35.1,
       DIM.slabY - (s + 0.5) * (riseTotal / steps),
-      8.8 + (s + 0.5) * (runTotal / steps)
+      8.4 + (s + 0.5) * (runTotal / steps)
     );
     basementGroup.add(tread);
   }
   // Stair stringer & handrail
   const stairRail = makeBox(0.15, 0.2, Math.hypot(runTotal, riseTotal), mats.steel, 4);
-  stairRail.position.set(33.6, -1.6, 15.8);
+  stairRail.position.set(33.15, -1.6, 15.5);
   stairRail.rotation.x = Math.atan2(riseTotal, runTotal);
   basementGroup.add(stairRail);
 
@@ -603,97 +603,113 @@ export function buildArchitecture(mats) {
   }
 
   // =========================================================
-  // 3. NORTH PORCH COLUMNS & BEAM (A101, A201, PDF 2 Page 1)
+  // 3. NORTH PORCH COLUMNS & BEAM (A101: 24'-0" x 8'-0")
   // =========================================================
-  for (const px of [0.38, 11.0, 21.35]) {
+  for (const px of [0.38, 12.25, 24.12]) {
     const post = makeBox(0.68, DIM.porchBeamY - 0.42, 0.68, mats.trimWhite, 4);
     post.position.set(px, 0.42 + (DIM.porchBeamY - 0.42) * 0.5, 0.38);
     root.add(post);
   }
-  const porchBeam = makeBox(21.75, 0.72, 0.72, mats.trimWhite, 4);
-  porchBeam.position.set(21.75 * 0.5, DIM.porchBeamY + 0.36, 0.38);
+  const porchBeam = makeBox(DIM.porchEndX, 0.72, 0.72, mats.trimWhite, 4);
+  porchBeam.position.set(DIM.porchEndX * 0.5, DIM.porchBeamY + 0.36, 0.38);
   root.add(porchBeam);
 
   // =========================================================
   // 4. EXTERIOR WALLS & PUNCHED OPENINGS (A101, A201, A202)
   // =========================================================
 
-  // 4a. Vestibule North Wall (Z=0, X=21.75..37.75), Window A (tucks cleanly under 3:12 shed roof)
+  // 4a. Vestibule North Wall (Z=0, X=24.5..37.75), Window A (tucks cleanly under 3:12 shed roof)
   addWallWithOpenings(root, {
-    x0: 21.75, z0: 0.25, x1: 37.75, z1: 0.25,
+    x0: DIM.porchEndX, z0: 0.25, x1: 37.75, z1: 0.25,
     y0: DIM.slabY, y1: 9.0,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
-    openings: [{ u0: 6.2, u1: 8.7, v0: 2.6, v1: 7.27 }],
+    openings: [{ u0: 3.5, u1: 6.0, v0: 2.6, v1: 7.27 }],
   });
   const winANorth = createWindow({ w: 2.5, h: 4.67, cols: 2, rows: 3, mats });
-  winANorth.position.set(21.75 + 7.45, (2.6 + 7.27) * 0.5, 0.25);
+  winANorth.position.set(DIM.porchEndX + 4.75, (2.6 + 7.27) * 0.5, 0.25);
   root.add(winANorth);
 
-  // 4b. Vestibule West Wall (X=21.75, Z=0..8.0), Entry Door #3 (3'-6" x 7'-0")
-  // Kept below the 3:12 shed roof soffit (9.0' at Z=0 sloping up to 11.0' at Z=8.0)
+  // Small NE Vestibule Closet (2'-6" x 3'-0", Door #4 per A101 clip)
   addWallWithOpenings(root, {
-    x0: 21.75, z0: 0, x1: 21.75, z1: 8.0,
+    x0: 31.2, z0: 0.4, x1: 31.2, z1: 3.1,
+    y0: DIM.slabY, y1: 8.8, thickness: 0.35,
+    matExterior: mats.drywall, matInterior: mats.drywall,
+  });
+  addWallWithOpenings(root, {
+    x0: 31.2, z0: 3.1, x1: 34.0, z1: 3.1,
+    y0: DIM.slabY, y1: 8.8, thickness: 0.35,
+    matExterior: mats.drywall, matInterior: mats.drywall,
+  });
+
+  // 4b. Vestibule West Wall (X=24.5, Z=0..8.0), Egress Door #3 (3'-6" x 7'-0" opening West onto Porch)
+  addWallWithOpenings(root, {
+    x0: DIM.porchEndX, z0: 0, x1: DIM.porchEndX, z1: 8.0,
     y0: DIM.slabY, y1: 9.0,
     matExterior: mats.siding, matInterior: mats.drywall,
-    openings: [{ u0: 2.25, u1: 5.75, v0: DIM.slabY, v1: 7.5 }],
+    openings: [{ u0: 3.0, u1: 6.5, v0: DIM.slabY, v1: 7.5 }],
   });
   // Sloped spandrel infill on Vestibule West Wall matching the 3:12 shed roof pitch
   {
     const spShape = new THREE.Shape();
     spShape.moveTo(0, 0);
     spShape.lineTo(8.0, 0);
-    spShape.lineTo(8.0, 2.0); // 8' * (3/12) = 2.0'
+    spShape.lineTo(8.0, 2.0);
     spShape.closePath();
     const spGeo = new THREE.ExtrudeGeometry(spShape, { depth: 0.48, bevelEnabled: false });
     spGeo.translate(0, 0, -0.24);
     const spMesh = new THREE.Mesh(spGeo, mats.siding);
-    spMesh.position.set(21.75, 9.0, 0);
+    spMesh.position.set(DIM.porchEndX, 9.0, 0);
     spMesh.rotation.y = -Math.PI * 0.5;
     spMesh.castShadow = true;
     spMesh.receiveShadow = true;
     root.add(spMesh);
   }
-  const door3 = createDoor({ w: 3.5, h: 7.0, hasGlass: true, openAngle: 0.28, mats });
-  door3.position.set(21.75, DIM.slabY, 4.0);
+  const door3 = createDoor({ w: 3.5, h: 7.0, hasGlass: true, openAngle: 0.45, mats });
+  door3.position.set(DIM.porchEndX, DIM.slabY, 4.75);
   door3.rotation.y = Math.PI * 0.5;
   root.add(door3);
 
-  // 4c. North Wall of Exhibition Space (Z=8.0, X=0..21.75 only)
-  // Vestibule (X=21.75..37.75) opens directly South to the Basement Stairs & Stair Hall
+  // 4c. North Wall of Orientation/Exhibition Space (Z=8.0, extending X=0..32.75 to Stairway)
+  // Solid Door #3 (3'-6" x 7'-0") in NE corner opening OUTWARD (North) into Vestibule
+  // East of X=32.75 is open so basement stairs open directly into Vestibule
   addWallWithOpenings(root, {
-    x0: 0, z0: 8.0, x1: 21.75, z1: 8.0,
+    x0: 0, z0: 8.0, x1: DIM.stairWallX, z1: 8.0,
     y0: DIM.slabY, y1: 12.6,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
+    openings: [{ u0: 26.8, u1: 30.3, v0: DIM.slabY, v1: 7.5 }],
   });
+  const exhibNeDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: false, openAngle: 0.65, mats });
+  exhibNeDoor.position.set(28.55, DIM.slabY, 8.0);
+  root.add(exhibNeDoor);
 
-  // 4d. Exhibition Space West Wall (X=0, Z=8.0..24.38), Double Barn Door #8 (7'-0" x 7'-0")
+  // 4d. Exhibition Space West Wall (X=0, Z=8.0..23.9), Double Barn Door #8 (7'-0" x 7'-0")
+  const nSpan = DIM.northWingEndZ - DIM.porchEndZ; // 15.9
+  const nPeak = DIM.northWingRidgeY - DIM.gableEaveY; // 7.95
+  const nMidZ = (DIM.porchEndZ + DIM.northWingEndZ) * 0.5; // 15.95
+
   addWallWithOpenings(root, {
-    x0: 0.25, z0: 8.0, x1: 0.25, z1: 24.38,
+    x0: 0.25, z0: 8.0, x1: 0.25, z1: DIM.northWingEndZ,
     y0: DIM.slabY, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
-    openings: [{ u0: 4.69, u1: 11.69, v0: DIM.slabY, v1: 7.5 }],
+    openings: [{ u0: 4.45, u1: 11.45, v0: DIM.slabY, v1: 7.5 }],
   });
   const barn8 = createBarnDoor({ w: 7.0, h: 7.0, mats });
-  barn8.position.set(0.25, DIM.slabY, 16.19);
+  barn8.position.set(0.25, DIM.slabY, nMidZ);
   barn8.rotation.y = Math.PI * 0.5;
   root.add(barn8);
 
-  // 4e. North Wing West & East Gable Triangles (Z=8.0..24.38, Y=12.88..21.07) with Window B (2'-2" x 2'-4")
-  const nSpan = DIM.northWingEndZ - DIM.porchEndZ; // 16.38
-  const nPeak = DIM.northWingRidgeY - DIM.gableEaveY; // 8.19
-  const nMidZ = (DIM.porchEndZ + DIM.northWingEndZ) * 0.5; // 16.19
-
+  // 4e. North Wing West & East Gable Triangles (Z=8.0..23.9) with Window B (2'-2" x 2'-4")
   addGableTriangle(root, {
     spanWidth: nSpan, peakHeight: nPeak,
     position: new THREE.Vector3(0.25, DIM.gableEaveY, nMidZ),
     rotationY: Math.PI * 0.5,
     matExterior: mats.siding,
-    hole: { cx: 0, cy: 2.8, w: 2.17, h: 2.33 },
+    hole: { cx: 0, cy: 2.7, w: 2.17, h: 2.33 },
   });
   const winBW = createWindow({ w: 2.17, h: 2.33, cols: 2, rows: 2, mats });
-  winBW.position.set(0.25, DIM.gableEaveY + 2.8, nMidZ);
+  winBW.position.set(0.25, DIM.gableEaveY + 2.7, nMidZ);
   winBW.rotation.y = Math.PI * 0.5;
   root.add(winBW);
 
@@ -702,14 +718,14 @@ export function buildArchitecture(mats) {
     position: new THREE.Vector3(37.5, DIM.gableEaveY, nMidZ),
     rotationY: Math.PI * 0.5,
     matExterior: mats.siding,
-    hole: { cx: 0, cy: 2.8, w: 2.17, h: 2.33 },
+    hole: { cx: 0, cy: 2.7, w: 2.17, h: 2.33 },
   });
   const winBE = createWindow({ w: 2.17, h: 2.33, cols: 2, rows: 2, mats });
-  winBE.position.set(37.5, DIM.gableEaveY + 2.8, nMidZ);
+  winBE.position.set(37.5, DIM.gableEaveY + 2.7, nMidZ);
   winBE.rotation.y = Math.PI * 0.5;
   root.add(winBE);
 
-  // 4f. North Wing East Wall: Vestibule section (Z=0..8.0, tucked under 3:12 shed roof) + Main Wing (Z=8.0..24.38, Window A)
+  // 4f. North Wing East Wall: Vestibule section (Z=0..8.0) + Main Wing (Z=8.0..23.9, Window A)
   addWallWithOpenings(root, {
     x0: 37.5, z0: 0, x1: 37.5, z1: 8.0,
     y0: DIM.slabY, y1: 9.0,
@@ -732,35 +748,35 @@ export function buildArchitecture(mats) {
     root.add(spMeshE);
   }
   addWallWithOpenings(root, {
-    x0: 37.5, z0: 8.0, x1: 37.5, z1: 24.38,
+    x0: 37.5, z0: 8.0, x1: 37.5, z1: DIM.northWingEndZ,
     y0: DIM.slabY, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
-    openings: [{ u0: 6.94, u1: 9.44, v0: 2.6, v1: 7.27 }],
+    openings: [{ u0: 6.7, u1: 9.2, v0: 2.6, v1: 7.27 }],
   });
   const winAEast = createWindow({ w: 2.5, h: 4.67, cols: 2, rows: 3, mats });
   winAEast.position.set(37.5, (2.6 + 7.27) * 0.5, nMidZ);
   winAEast.rotation.y = Math.PI * 0.5;
   root.add(winAEast);
 
-  // 4g. Lecture/Demo West Wall (X=0.25, Z=24.38..54.67), Bi-Fold Units #7 & #6 (10'-0" x 8'-0" ea.)
+  // 4g. Lecture/Demo West Wall (X=0.25, Z=23.9..54.67), Bi-Fold Units #7 & #6 (10'-0" x 8'-0" ea.)
   addWallWithOpenings(root, {
-    x0: 0.25, z0: 24.38, x1: 0.25, z1: 54.67,
+    x0: 0.25, z0: DIM.northWingEndZ, x1: 0.25, z1: 54.67,
     y0: DIM.slabY, y1: DIM.flatCeilingY,
     matExterior: mats.siding, matInterior: mats.drywall,
     openings: [
-      { u0: 3.3, u1: 13.3, v0: DIM.slabY, v1: 8.5 }, // Unit #7
-      { u0: 16.8, u1: 26.8, v0: DIM.slabY, v1: 8.5 }, // Unit #6
+      { u0: 3.5, u1: 13.5, v0: DIM.slabY, v1: 8.5 }, // Unit #7
+      { u0: 17.0, u1: 27.0, v0: DIM.slabY, v1: 8.5 }, // Unit #6
     ],
   });
   const bifold7 = createBifoldUnit({ w: 10.0, h: 8.0, mats });
-  bifold7.group.position.set(0.25, DIM.slabY, 24.38 + 8.3);
+  bifold7.group.position.set(0.25, DIM.slabY, DIM.northWingEndZ + 8.5);
   bifold7.group.rotation.y = Math.PI * 0.5;
   root.add(bifold7.group);
   bifolds.push(bifold7);
 
   const bifold6 = createBifoldUnit({ w: 10.0, h: 8.0, mats });
-  bifold6.group.position.set(0.25, DIM.slabY, 24.38 + 21.8);
+  bifold6.group.position.set(0.25, DIM.slabY, DIM.northWingEndZ + 22.0);
   bifold6.group.rotation.y = Math.PI * 0.5;
   root.add(bifold6.group);
   bifolds.push(bifold6);
@@ -785,57 +801,57 @@ export function buildArchitecture(mats) {
   root.add(bifold4.group);
   bifolds.push(bifold4);
 
-  // 4i. Recessed East Wall of Lobby (Z=24.38..33.9, under flat roof) & Restrooms (Z=33.9..42.17, under East Gable)
+  // 4i. Recessed East Wall of Lobby (Z=23.9..34.6, under flat roof) & Restrooms (Z=34.6..42.6, under East Gable)
   addWallWithOpenings(root, {
-    x0: 33.75, z0: 24.38, x1: 33.75, z1: 33.9,
+    x0: DIM.recessedEastX, z0: DIM.northWingEndZ, x1: DIM.recessedEastX, z1: DIM.lobbyEndZ,
     y0: DIM.slabY, y1: DIM.flatCeilingY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
-    openings: [{ u0: 0.75, u1: 8.75, v0: DIM.slabY, v1: 8.5 }],
+    openings: [{ u0: 1.3, u1: 9.3, v0: DIM.slabY, v1: 8.5 }],
   });
   addWallWithOpenings(root, {
-    x0: 33.75, z0: 33.9, x1: 33.75, z1: 42.17,
+    x0: DIM.recessedEastX, z0: DIM.lobbyEndZ, x1: DIM.recessedEastX, z1: DIM.restroomEndZ,
     y0: DIM.slabY, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
   });
   const bifold1 = createBifoldUnit({ w: 8.0, h: 8.0, mats });
-  bifold1.group.position.set(33.75, DIM.slabY, 24.38 + 4.75);
+  bifold1.group.position.set(DIM.recessedEastX, DIM.slabY, DIM.northWingEndZ + 5.3);
   bifold1.group.rotation.y = Math.PI * 0.5;
   root.add(bifold1.group);
   bifolds.push(bifold1);
 
-  // Step-out wall at Z=24.38 connecting Stairwell East wall (37.5) to Lobby recessed wall (33.75)
+  // Step-out wall at Z=23.9 connecting Stairwell East wall (37.5) to Lobby recessed wall (34.75)
   addWallWithOpenings(root, {
-    x0: 33.75, z0: 24.38, x1: 37.5, z1: 24.38,
+    x0: DIM.recessedEastX, z0: DIM.northWingEndZ, x1: 37.5, z1: DIM.northWingEndZ,
     y0: DIM.slabY, y1: 12.4,
     matExterior: mats.siding, matInterior: mats.drywall,
   });
 
-  // Step-out wall at Z=42.17 connecting Restroom recessed wall (33.75) to Kitchen East wall (37.5)
+  // Step-out wall at Z=42.6 connecting Restroom recessed wall (34.75) to Kitchen East wall (37.5)
   addWallWithOpenings(root, {
-    x0: 33.75, z0: 42.17, x1: 37.5, z1: 42.17,
+    x0: DIM.recessedEastX, z0: DIM.restroomEndZ, x1: 37.5, z1: DIM.restroomEndZ,
     y0: DIM.slabY, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
   });
 
-  // 4j. Catering Kitchen East Wall (X=37.5, Z=42.17..54.67), Door #2 (3'-0" x 7'-0")
+  // 4j. Catering Kitchen East Wall (X=37.5, Z=42.6..54.67), Door #2 (3'-0" x 7'-0")
   addWallWithOpenings(root, {
-    x0: 37.5, z0: 42.17, x1: 37.5, z1: 54.67,
+    x0: 37.5, z0: DIM.restroomEndZ, x1: 37.5, z1: 54.67,
     y0: DIM.slabY, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
-    openings: [{ u0: 3.3, u1: 6.3, v0: DIM.slabY, v1: 7.5 }],
+    openings: [{ u0: 3.1, u1: 6.1, v0: DIM.slabY, v1: 7.5 }],
   });
   const door2 = createDoor({ w: 3.0, h: 7.0, hasGlass: false, openAngle: 0.25, mats });
-  door2.position.set(37.5, DIM.slabY, 42.17 + 4.8);
+  door2.position.set(37.5, DIM.slabY, DIM.restroomEndZ + 4.6);
   door2.rotation.y = Math.PI * 0.5;
   root.add(door2);
 
   // Overhang canopy at Catering Kitchen Door #2 (A201 / A202)
   const doorCanopy = makeBox(3.5, 0.45, 5.2, mats.flatFascia, 4);
-  doorCanopy.position.set(39.4, 8.75, 42.17 + 4.8);
+  doorCanopy.position.set(39.4, 8.75, DIM.restroomEndZ + 4.6);
   root.add(doorCanopy);
 
   // 4k. Catering Kitchen South Wall (Z=54.42, X=23.75..37.75), Window A + South Gable Window B
@@ -862,17 +878,17 @@ export function buildArchitecture(mats) {
   winBSouth.position.set(30.75, DIM.gableEaveY + 2.4, 54.42);
   root.add(winBSouth);
 
-  // East Wing North Gable Triangle (Z=33.9, above Flat Roof)
+  // East Wing North Gable Triangle (Z=34.6, above Flat Roof)
   addGableTriangle(root, {
     spanWidth: eastWingSpan, peakHeight: eastWingPeak,
-    position: new THREE.Vector3(30.75, DIM.gableEaveY, 33.9),
+    position: new THREE.Vector3(30.75, DIM.gableEaveY, DIM.lobbyEndZ),
     rotationY: 0,
     matExterior: mats.siding,
   });
 
-  // East Wing West Wall above Flat Roof (X=23.75, Z=33.9..54.67, Y=11.0..12.6)
+  // East Wing West Wall above Flat Roof (X=23.75, Z=34.6..54.67, Y=11.0..12.6)
   addWallWithOpenings(root, {
-    x0: 23.75, z0: 33.9, x1: 23.75, z1: 54.67,
+    x0: 23.75, z0: DIM.lobbyEndZ, x1: 23.75, z1: 54.67,
     y0: 10.9, y1: 12.6,
     thickness: 0.45,
     matExterior: mats.siding, matInterior: mats.siding,
@@ -882,141 +898,142 @@ export function buildArchitecture(mats) {
   // 5. INTERIOR PARTITIONS (A101)
   // =========================================================
 
-  // Exhibition Space / Lecture-Demo dividing wall (Z=24.38, X=0..23.75): UNBROKEN solid wall
+  // South Wall of Orientation/Exhibition Space (Z=23.65, extending X=0..32.75 to Stairway):
+  //   - Solid & unbroken along Lecture/Demo (X=0..23.75) and short stub (X=23.75..26.5)
+  //   - SE Corner (X=26.5..32.5): Glass partition (26.5..29.0) + 3'-6" Glass Door #2 opening INWARD (North)
   addWallWithOpenings(root, {
-    x0: 0, z0: 24.38, x1: 23.75, z1: 24.38,
+    x0: 0, z0: DIM.northWingEndZ - 0.25, x1: DIM.stairWallX, z1: DIM.northWingEndZ - 0.25,
     y0: DIM.slabY, y1: 12.4,
     thickness: 0.5,
     matExterior: mats.drywall, matInterior: mats.drywall,
+    openings: [
+      { u0: 26.5, u1: 29.0, v0: DIM.slabY, v1: 8.5 }, // SE Glass partition
+      { u0: 29.0, u1: 32.5, v0: DIM.slabY, v1: 7.5 }, // SE Glass door #2 opening inward
+    ],
+  });
+  const exhibSeGlass = createInteriorGlassWall({ w: 2.5, h: 8.0, mats });
+  exhibSeGlass.position.set(27.75, DIM.slabY, DIM.northWingEndZ - 0.25);
+  root.add(exhibSeGlass);
+
+  // Hinged on East jamb (32.5) swinging North-West (inward into Orientation Space)
+  const exhibSeDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: true, dividedLites: true, openAngle: -0.65, mats });
+  exhibSeDoor.position.set(30.75, DIM.slabY, DIM.northWingEndZ - 0.25);
+  exhibSeDoor.rotation.y = Math.PI;
+  root.add(exhibSeDoor);
+
+  // Full-Height Stairway Dividing Wall (X=32.75, Z=8.0..23.9): runs ALL THE WAY UP to the 12:12 vaulted ceiling
+  addWallWithOpenings(root, {
+    x0: DIM.stairWallX, z0: 8.0, x1: DIM.stairWallX, z1: DIM.northWingEndZ,
+    y0: DIM.slabY, y1: DIM.gableEaveY,
+    thickness: 0.46,
+    matExterior: mats.drywall, matInterior: mats.drywall,
+  });
+  addGableTriangle(root, {
+    spanWidth: nSpan, peakHeight: nPeak - 0.2,
+    thickness: 0.46,
+    position: new THREE.Vector3(DIM.stairWallX, DIM.gableEaveY, nMidZ),
+    rotationY: Math.PI * 0.5,
+    matExterior: mats.drywall,
   });
 
-  // Small Duct Chase in NE corner of Lecture/Demonstration Area (X=21.25..23.75, Z=24.38..26.38)
-  const ductChase = makeBox(2.5, DIM.flatCeilingY - DIM.slabY, 2.0, mats.drywall, 4);
-  ductChase.position.set(22.5, (DIM.slabY + DIM.flatCeilingY) * 0.5, 25.38);
+  // SHVS Closet at South end of Stairway (Z=22.6..23.9, X=32.75..37.5)
+  addWallWithOpenings(root, {
+    x0: DIM.stairWallX, z0: 22.6, x1: 37.5, z1: 22.6,
+    y0: DIM.slabY, y1: 8.8, thickness: 0.35,
+    matExterior: mats.drywall, matInterior: mats.drywall,
+  });
+  addWallWithOpenings(root, {
+    x0: DIM.stairWallX, z0: DIM.northWingEndZ - 0.25, x1: 37.5, z1: DIM.northWingEndZ - 0.25,
+    y0: DIM.slabY, y1: 8.8, thickness: 0.35,
+    matExterior: mats.drywall, matInterior: mats.drywall,
+    openings: [{ u0: 0.8, u1: 3.8, v0: DIM.slabY, v1: 7.5 }],
+  });
+  const shvsDoor = createDoor({ w: 3.0, h: 7.0, hasGlass: false, openAngle: 0.15, mats });
+  shvsDoor.position.set(DIM.stairWallX + 2.3, DIM.slabY, DIM.northWingEndZ - 0.25);
+  root.add(shvsDoor);
+
+  // Small Duct Chase in NE corner of Lecture/Demonstration Area (X=21.75..23.75, Z=23.9..27.2)
+  const ductChase = makeBox(2.0, DIM.flatCeilingY - DIM.slabY, 3.3, mats.drywall, 4);
+  ductChase.position.set(22.75, (DIM.slabY + DIM.flatCeilingY) * 0.5, DIM.northWingEndZ + 1.65);
   root.add(ductChase);
 
-  // Lecture/Demo <-> Lobby East Wall (X=23.75, Z=24.38..33.9):
-  //   - Solid behind duct chase (Z=24.38..26.38)
-  //   - Glass door opening outward (East) into Lobby (Z=26.38..29.88)
-  //   - Divided-lite glass wall extending South to NW corner of Restroom (Z=29.88..33.9)
+  // Lecture/Demo <-> Lobby East Wall (X=23.75, Z=23.9..34.6):
+  //   - Solid behind duct chase (Z=23.9..27.2)
+  //   - Glass door #1 opening outward (East) into Lobby (Z=27.2..30.7)
+  //   - Divided-lite glass wall extending South to NW corner of Restroom (Z=30.7..34.6)
   addWallWithOpenings(root, {
-    x0: 23.75, z0: 24.38, x1: 23.75, z1: 33.9,
+    x0: 23.75, z0: DIM.northWingEndZ, x1: 23.75, z1: DIM.lobbyEndZ,
     y0: DIM.slabY, y1: DIM.flatCeilingY,
     thickness: 0.42,
     matExterior: mats.drywall, matInterior: mats.drywall,
     openings: [
-      { u0: 2.0, u1: 5.5, v0: DIM.slabY, v1: 7.5 },   // Glass door opening outward to Lobby
-      { u0: 5.5, u1: 9.52, v0: DIM.slabY, v1: 8.5 },  // Glass wall connecting to NW corner of Restroom
+      { u0: 3.3, u1: 6.8, v0: DIM.slabY, v1: 7.5 },   // Glass door opening outward to Lobby
+      { u0: 6.8, u1: 10.7, v0: DIM.slabY, v1: 8.5 },  // Glass wall connecting to NW corner of Restroom
     ],
   });
   const lectureLobbyDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: true, dividedLites: true, openAngle: -0.65, mats });
-  lectureLobbyDoor.position.set(23.75, DIM.slabY, 26.38 + 1.75);
+  lectureLobbyDoor.position.set(23.75, DIM.slabY, DIM.northWingEndZ + 5.05);
   lectureLobbyDoor.rotation.y = Math.PI * 0.5;
   root.add(lectureLobbyDoor);
 
-  const lectureLobbyGlass = createInteriorGlassWall({ w: 4.02, h: 8.0, mats });
-  lectureLobbyGlass.position.set(23.75, DIM.slabY, 29.88 + 2.01);
+  const lectureLobbyGlass = createInteriorGlassWall({ w: 3.9, h: 8.0, mats });
+  lectureLobbyGlass.position.set(23.75, DIM.slabY, DIM.northWingEndZ + 8.75);
   lectureLobbyGlass.rotation.y = Math.PI * 0.5;
   root.add(lectureLobbyGlass);
 
-  // Orientation/Exhibition <-> Vestibule & Stairs Wall (X=21.75, Z=8.0..24.38):
-  //   - NE corner (Z=8.7..11.7): Standard solid door opening East into Vestibule
-  //   - Middle (Z=11.7..16.6): Solid partition dividing Orientation Space from Basement Stairs
-  //   - SE corner (Z=16.6..24.0): Divided-lite glass wall + glass door opening inward (West) into Exhibition Space
+  // Restrooms North Wall (Z=34.6, X=23.75..34.75) with 2 doors
   addWallWithOpenings(root, {
-    x0: 21.75, z0: 8.0, x1: 21.75, z1: 24.38,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
-    thickness: 0.45,
-    matExterior: mats.drywall, matInterior: mats.drywall,
-    openings: [
-      { u0: 0.7, u1: 3.7, v0: DIM.slabY, v1: 7.5 },    // NE solid door into Vestibule
-      { u0: 8.6, u1: 12.6, v0: DIM.slabY, v1: 8.5 },   // SE glass wall
-      { u0: 12.6, u1: 16.0, v0: DIM.slabY, v1: 7.5 },  // SE glass door opening inward
-    ],
-  });
-  const exhibNeDoor = createDoor({ w: 3.0, h: 7.0, hasGlass: false, openAngle: -0.65, mats });
-  exhibNeDoor.position.set(21.75, DIM.slabY, 8.0 + 2.2);
-  exhibNeDoor.rotation.y = Math.PI * 0.5;
-  root.add(exhibNeDoor);
-
-  const exhibSeGlass = createInteriorGlassWall({ w: 4.0, h: 8.0, mats });
-  exhibSeGlass.position.set(21.75, DIM.slabY, 16.6 + 2.0);
-  exhibSeGlass.rotation.y = Math.PI * 0.5;
-  root.add(exhibSeGlass);
-
-  const exhibSeDoor = createDoor({ w: 3.4, h: 7.0, hasGlass: true, dividedLites: true, openAngle: 0.65, mats });
-  exhibSeDoor.position.set(21.75, DIM.slabY, 20.6 + 1.7);
-  exhibSeDoor.rotation.y = Math.PI * 0.5;
-  root.add(exhibSeDoor);
-
-  // Basement Stairwell Guardrail / Half-Wall along West side of stairs (X=33.2, Z=8.5..22.0) & South end
-  const stairGuardW = makeBox(0.3, 3.5, 13.5, mats.drywall, 4);
-  stairGuardW.position.set(33.2, DIM.slabY + 1.75, 15.25);
-  const stairGuardCap = makeBox(0.42, 0.16, 13.6, mats.timber, 4);
-  stairGuardCap.position.set(33.2, DIM.slabY + 3.55, 15.25);
-  const stairGuardS = makeBox(4.3, 3.5, 0.3, mats.drywall, 4);
-  stairGuardS.position.set(35.35, DIM.slabY + 1.75, 22.0);
-  root.add(stairGuardW, stairGuardCap, stairGuardS);
-
-  // Restrooms North Wall (Z=33.9, X=23.75..33.75) with 2 doors
-  addWallWithOpenings(root, {
-    x0: 23.75, z0: 33.9, x1: 33.75, z1: 33.9,
+    x0: 23.75, z0: DIM.lobbyEndZ, x1: DIM.recessedEastX, z1: DIM.lobbyEndZ,
     y0: DIM.slabY, y1: 10.0,
     thickness: 0.4,
     matExterior: mats.drywall, matInterior: mats.drywall,
     openings: [
-      { u0: 1.0, u1: 4.0, v0: DIM.slabY, v1: 7.5 },
-      { u0: 6.0, u1: 9.0, v0: DIM.slabY, v1: 7.5 },
+      { u0: 1.2, u1: 4.2, v0: DIM.slabY, v1: 7.5 },
+      { u0: 6.8, u1: 9.8, v0: DIM.slabY, v1: 7.5 },
     ],
   });
   const rrDoor1 = createDoor({ w: 3.0, h: 7.0, openAngle: 0.4, mats });
-  rrDoor1.position.set(23.75 + 2.5, DIM.slabY, 33.9);
+  rrDoor1.position.set(23.75 + 2.7, DIM.slabY, DIM.lobbyEndZ);
   const rrDoor2 = createDoor({ w: 3.0, h: 7.0, openAngle: 0.4, mats });
-  rrDoor2.position.set(23.75 + 7.5, DIM.slabY, 33.9);
+  rrDoor2.position.set(23.75 + 8.3, DIM.slabY, DIM.lobbyEndZ);
   root.add(rrDoor1, rrDoor2);
 
-  // Restroom center divider (X=28.75, Z=33.9..42.17) & South wall (Z=42.17, X=23.75..33.75)
+  // Restroom center divider (X=29.25, Z=34.6..42.6) & South wall (Z=42.6, X=23.75..34.75)
   addWallWithOpenings(root, {
-    x0: 28.75, z0: 33.9, x1: 28.75, z1: 42.17,
+    x0: 29.25, z0: DIM.lobbyEndZ, x1: 29.25, z1: DIM.restroomEndZ,
     y0: DIM.slabY, y1: 10.0, thickness: 0.35,
     matExterior: mats.drywall, matInterior: mats.drywall,
   });
   addWallWithOpenings(root, {
-    x0: 23.75, z0: 42.17, x1: 33.75, z1: 42.17,
+    x0: 23.75, z0: DIM.restroomEndZ, x1: DIM.recessedEastX, z1: DIM.restroomEndZ,
     y0: DIM.slabY, y1: 10.0, thickness: 0.4,
     matExterior: mats.drywall, matInterior: mats.drywall,
   });
 
-  // Lecture/Demo <-> Restrooms & Catering Kitchen wall (X=23.75, Z=33.9..54.67)
-  // Pass-through window over stainless counter (Z=43.5..48.5) + Door near Z=51.5
+  // Lecture/Demo <-> Restrooms & Catering Kitchen wall (X=23.75, Z=34.6..54.67)
   addWallWithOpenings(root, {
-    x0: 23.75, z0: 33.9, x1: 23.75, z1: 54.67,
+    x0: 23.75, z0: DIM.lobbyEndZ, x1: 23.75, z1: 54.67,
     y0: DIM.slabY, y1: 10.0,
     thickness: 0.45,
     matExterior: mats.drywall, matInterior: mats.drywall,
     openings: [
-      { u0: 9.8, u1: 14.8, v0: 3.6, v1: 7.5 }, // serving counter pass-through
-      { u0: 16.0, u1: 19.3, v0: DIM.slabY, v1: 7.5 }, // kitchen entry door
+      { u0: 9.2, u1: 14.2, v0: 3.6, v1: 7.5 }, // serving counter pass-through
+      { u0: 15.5, u1: 18.8, v0: DIM.slabY, v1: 7.5 }, // kitchen entry door
     ],
   });
   const kitchenDoor = createDoor({ w: 3.3, h: 7.0, openAngle: 0.55, mats });
-  kitchenDoor.position.set(23.75, DIM.slabY, 33.9 + 17.65);
+  kitchenDoor.position.set(23.75, DIM.slabY, DIM.lobbyEndZ + 17.15);
   kitchenDoor.rotation.y = Math.PI * 0.5;
   root.add(kitchenDoor);
 
   // =========================================================
-  // 6. EXPOSED TIMBER TRUSSES & LOFT (SECTION 'A' & 'C')
+  // 6. EXPOSED TIMBER TRUSSES (A101 bays: 8'-6", 8'-0", 8'-0" -> X=8.5, 16.5, 24.5)
   // =========================================================
-  for (const tx of [4.2, 8.8, 13.4, 18.0]) {
+  for (const tx of [8.5, 16.5, 24.5]) {
     const truss = createTimberTruss(nSpan, nPeak, mats.timber);
     truss.position.set(tx, DIM.gableEaveY - 0.35, nMidZ);
     root.add(truss);
   }
-
-  // Loft Floor over Stair Hall / East North Wing (Section 'C': X=21.75..33.2, Z=8.0..24.0 at Y=9.5)
-  const loftFloor = makeBox(11.4, 0.35, 16.0, mats.drywall, 4);
-  loftFloor.position.set(27.45, 9.5, 16.0);
-  roofGroup.add(loftFloor);
 
   // =========================================================
   // 7. ROOFS, OVERHANGS & GUTTERS (A103, A201, A202, PDF 2)
@@ -1057,12 +1074,13 @@ export function buildArchitecture(mats) {
     mats,
   });
 
-  // 7c. East Wing 12:12 Gable Roof (ridge N-S at X=30.75, Z=33.2..55.67)
+  // 7c. East Wing 12:12 Gable Roof (ridge N-S at X=30.75, Z=33.9..55.67)
   const eHalfRun = eastWingSpan * 0.5 + 1.0; // 8.0' with 1'-0" overhang
   const eSlopeRise = eHalfRun; // 12:12 pitch
   const eEaveY = DIM.eastWingRidgeY - eSlopeRise;
-  const eLengthZ = 55.67 - 33.2;
-  const eMidZ = (55.67 + 33.2) * 0.5;
+  const eStartZ = DIM.lobbyEndZ - 0.7;
+  const eLengthZ = 55.67 - eStartZ;
+  const eMidZ = (55.67 + eStartZ) * 0.5;
   addPitchedSlope(roofGroup, {
     widthX: eLengthZ,
     runZ: eHalfRun,

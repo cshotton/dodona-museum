@@ -147,14 +147,14 @@ export function buildFurnitureAndSite(mats) {
 
   // 1a. Lecture / Demonstration Area: 30 lecture chairs + lectern + AV screen
   const screen = box(10.0, 5.5, 0.16, mats.exhibitGraphic);
-  screen.position.set(6.8, 5.8, 24.85);
+  screen.position.set(6.8, 5.8, DIM.northWingEndZ + 0.28);
   const screenFrame = box(10.4, 5.9, 0.1, mats.steel);
-  screenFrame.position.set(6.8, 5.8, 24.8);
+  screenFrame.position.set(6.8, 5.8, DIM.northWingEndZ + 0.23);
   furnitureGroup.add(screen, screenFrame);
 
   // Lectern / Podium
   const podium = box(2.4, 3.8, 1.8, mats.timber);
-  podium.position.set(11.0, DIM.slabY + 1.9, 27.5);
+  podium.position.set(11.0, DIM.slabY + 1.9, 27.2);
   furnitureGroup.add(podium);
 
   // 5 rows x 6 chairs = 30 chairs facing North (matching SW rendering density)
@@ -168,44 +168,46 @@ export function buildFurnitureAndSite(mats) {
     }
   }
 
-  // 1b. Orientation / Exhibition Space: glass display cases & wall panels
+  // 1b. Orientation / Exhibition Space (31'-8" x 14'-10"): glass display cases & wall panels
   const case1 = createExhibitCase(mats);
-  case1.position.set(7.5, DIM.slabY, 15.8);
+  case1.position.set(8.5, DIM.slabY, 15.8);
   const case2 = createExhibitCase(mats);
-  case2.position.set(14.5, DIM.slabY, 15.8);
-  furnitureGroup.add(case1, case2);
+  case2.position.set(16.5, DIM.slabY, 15.8);
+  const case3 = createExhibitCase(mats);
+  case3.position.set(24.5, DIM.slabY, 15.8);
+  furnitureGroup.add(case1, case2, case3);
 
   // Historical exhibit panels along North & South walls
-  for (const px of [5.5, 11.2, 16.8]) {
+  for (const px of [5.5, 12.5, 19.5]) {
     const pNorth = createExhibitPanel(4.2, 3.2, mats);
     pNorth.position.set(px, 5.2, 8.38);
     furnitureGroup.add(pNorth);
   }
   const pSouth = createExhibitPanel(6.5, 3.5, mats);
-  pSouth.position.set(6.8, 5.2, 24.0);
+  pSouth.position.set(8.5, 5.2, DIM.northWingEndZ - 0.62);
   furnitureGroup.add(pSouth);
 
   // 1c. Welcome Lobby: kept open per A101 (no reception desk or bench)
 
   // 1d. Catering Kitchen: Stainless counters, fridge, sinks, & Material Lift gate
   const worktop = box(1.8, 3.0, 6.2, mats.stainless);
-  worktop.position.set(25.0, DIM.slabY + 1.5, 46.5);
+  worktop.position.set(25.0, DIM.slabY + 1.5, 46.8);
   const eastCounter = box(2.2, 3.0, 7.0, mats.stainless);
-  eastCounter.position.set(36.0, DIM.slabY + 1.5, 48.0);
+  eastCounter.position.set(36.0, DIM.slabY + 1.5, 48.2);
   const fridge = box(3.0, 6.8, 2.8, mats.stainless);
-  fridge.position.set(26.0, DIM.slabY + 3.4, 43.8);
+  fridge.position.set(26.0, DIM.slabY + 3.4, 44.2);
   const liftEnclosure = box(5.2, 7.5, 4.2, mats.steel);
   liftEnclosure.position.set(31.2, DIM.slabY + 3.75, 52.0);
   furnitureGroup.add(worktop, eastCounter, fridge, liftEnclosure);
 
   // 1e. Restrooms: Lavatories, mirrors, toilets
-  for (const rx of [25.2, 30.2]) {
+  for (const rx of [25.4, 30.8]) {
     const sink = box(1.8, 0.8, 1.4, mats.trimWhite);
-    sink.position.set(rx + 1.8, 2.8, 35.0);
+    sink.position.set(rx + 1.7, 2.8, DIM.lobbyEndZ + 1.1);
     const mirror = box(1.6, 2.6, 0.1, mats.stainless);
-    mirror.position.set(rx + 1.8, 4.8, 34.25);
+    mirror.position.set(rx + 1.7, 4.8, DIM.lobbyEndZ + 0.35);
     const toilet = box(1.4, 1.5, 2.2, mats.trimWhite);
-    toilet.position.set(rx, DIM.slabY + 0.75, 40.2);
+    toilet.position.set(rx, DIM.slabY + 0.75, DIM.restroomEndZ - 1.8);
     furnitureGroup.add(sink, mirror, toilet);
   }
 

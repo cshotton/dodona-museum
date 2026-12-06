@@ -40,16 +40,15 @@ export function createMinimap(canvas) {
     drawRect(-4, DIM.southWallZ, 24, DIM.southApronEndZ, 'rgba(160, 82, 61, 0.28)', 'rgba(160, 82, 61, 0.5)');
 
     // Building zones
-    drawRect(0, 0, 21.75, 8.0, 'rgba(180, 165, 140, 0.16)', '#7c8f83'); // Porch
-    drawRect(21.75, 0, 37.75, 8.0, 'rgba(100, 145, 112, 0.25)', '#c6d1ca'); // Vestibule
-    drawRect(0, 8.0, 21.75, DIM.northWingEndZ, 'rgba(100, 145, 112, 0.25)', '#c6d1ca'); // Exhibition
-    drawRect(21.75, 8.0, 37.75, DIM.northWingEndZ, 'rgba(100, 145, 112, 0.18)', '#c6d1ca'); // Stair hall
+    drawRect(0, 0, DIM.porchEndX, 8.0, 'rgba(180, 165, 140, 0.16)', '#7c8f83'); // Porch (24'-0" x 8'-0")
+    drawRect(DIM.porchEndX, 0, 37.75, 8.0, 'rgba(100, 145, 112, 0.25)', '#c6d1ca'); // Vestibule
+    drawRect(0, 8.0, DIM.stairWallX, DIM.northWingEndZ, 'rgba(100, 145, 112, 0.25)', '#c6d1ca'); // Exhibition (31'-8" x 14'-10")
+    drawRect(DIM.stairWallX, 8.0, 37.75, DIM.northWingEndZ, 'rgba(30, 38, 34, 0.6)', '#8ea396'); // Stairway
     drawRect(0, DIM.northWingEndZ, 23.75, DIM.southWallZ, 'rgba(84, 158, 120, 0.26)', '#6ad499'); // Lecture
-    drawRect(23.75, DIM.northWingEndZ, 33.75, DIM.lobbyEndZ, 'rgba(100, 145, 112, 0.24)', '#c6d1ca'); // Lobby
-    drawRect(23.75, DIM.lobbyEndZ, 33.75, DIM.restroomEndZ, 'rgba(120, 135, 145, 0.25)', '#a2b0a7'); // Restrooms
+    drawRect(23.75, DIM.northWingEndZ, DIM.recessedEastX, DIM.lobbyEndZ, 'rgba(100, 145, 112, 0.24)', '#c6d1ca'); // Lobby
+    drawRect(23.75, DIM.lobbyEndZ, DIM.recessedEastX, DIM.restroomEndZ, 'rgba(120, 135, 145, 0.25)', '#a2b0a7'); // Restrooms
     drawRect(23.75, DIM.restroomEndZ, 37.75, DIM.southWallZ, 'rgba(182, 110, 75, 0.26)', '#d29e83'); // Kitchen
-    drawRect(21.25, DIM.northWingEndZ, 23.75, DIM.northWingEndZ + 2.0, 'rgba(200, 210, 204, 0.4)', '#c6d1ca'); // NE Duct chase
-    drawRect(33.2, 8.2, 37.5, 22.0, 'rgba(30, 38, 34, 0.6)', '#8ea396'); // Basement stairs
+    drawRect(21.75, DIM.northWingEndZ, 23.75, DIM.northWingEndZ + 3.3, 'rgba(200, 210, 204, 0.4)', '#c6d1ca'); // NE Duct chase
 
     // Room labels
     ctx.fillStyle = 'rgba(235, 242, 238, 0.72)';
