@@ -945,7 +945,7 @@ export function buildArchitecture(mats) {
     textCanvas.height = 256;
     const tctx = textCanvas.getContext('2d');
     tctx.clearRect(0, 0, textCanvas.width, textCanvas.height);
-    tctx.font = '600 112px "New York", Georgia, "Times New Roman", serif';
+    tctx.font = '600 158px "New York", Georgia, "Times New Roman", serif';
     tctx.fillStyle = '#243c2c';
     tctx.textAlign = 'center';
     tctx.textBaseline = 'middle';
@@ -961,7 +961,7 @@ export function buildArchitecture(mats) {
       polygonOffset: true,
       polygonOffsetFactor: -2,
     });
-    const textMesh = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 0.92), textMat);
+    const textMesh = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 0.96), textMat);
     textMesh.position.set(11.88, 9.26, DIM.northWingEndZ + 0.02);
     root.add(textMesh);
   }
