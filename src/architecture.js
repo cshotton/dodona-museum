@@ -616,18 +616,18 @@ export function buildArchitecture(mats) {
     post.position.set(px, 0.42 + (DIM.porchBeamY - 0.42) * 0.5, 0.38);
     root.add(post);
   }
-  const porchBeam = makeBox(DIM.porchEndX, 0.72, 0.72, mats.trimWhite, 4);
-  porchBeam.position.set(DIM.porchEndX * 0.5, DIM.porchBeamY + 0.36, 0.38);
+  const porchBeam = makeBox(DIM.porchEndX, 1.02, 0.72, mats.trimWhite, 4);
+  porchBeam.position.set(DIM.porchEndX * 0.5, DIM.porchBeamY + 0.51, 0.38);
   root.add(porchBeam);
 
   // =========================================================
   // 4. EXTERIOR WALLS & PUNCHED OPENINGS (A101, A201, A202)
   // =========================================================
 
-  // 4a. Vestibule North Wall (Z=0, X=24.5..37.75), Window A (tucks cleanly under 3:12 shed roof)
+  // 4a. Vestibule North Wall (Z=0, X=24.5..37.75), Window A — extends upward to meet 3:12 shed roof sheathing
   addWallWithOpenings(root, {
     x0: DIM.porchEndX, z0: 0.25, x1: 37.75, z1: 0.25,
-    y0: DIM.slabY, y1: 9.0,
+    y0: DIM.slabY, y1: 9.75,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 3.5, u1: 6.0, v0: 2.6, v1: 7.27 }],
@@ -639,19 +639,20 @@ export function buildArchitecture(mats) {
   // Small NE Vestibule Closet (2'-6" x 3'-0", Door #4 per A101 clip)
   addWallWithOpenings(root, {
     x0: 31.2, z0: 0.4, x1: 31.2, z1: 3.1,
-    y0: DIM.slabY, y1: 8.8, thickness: 0.35,
+    y0: DIM.slabY, y1: 9.7, thickness: 0.35,
     matExterior: mats.drywall, matInterior: mats.drywall,
   });
   addWallWithOpenings(root, {
     x0: 31.2, z0: 3.1, x1: 34.0, z1: 3.1,
-    y0: DIM.slabY, y1: 8.8, thickness: 0.35,
+    y0: DIM.slabY, y1: 9.7, thickness: 0.35,
     matExterior: mats.drywall, matInterior: mats.drywall,
   });
 
   // 4b. Vestibule West Wall (X=24.5, Z=0..8.0), Egress Door #3 (3'-6" x 7'-0" opening West onto Porch)
+  // Extended upward to 9.70 + 2.0 slope so it intersects cleanly with the 3:12 shed roof
   addWallWithOpenings(root, {
     x0: DIM.porchEndX, z0: 0, x1: DIM.porchEndX, z1: 8.0,
-    y0: DIM.slabY, y1: 9.0,
+    y0: DIM.slabY, y1: 9.7,
     matExterior: mats.siding, matInterior: mats.drywall,
     openings: [{ u0: 3.0, u1: 6.5, v0: DIM.slabY, v1: 7.5 }],
   });
@@ -664,8 +665,14 @@ export function buildArchitecture(mats) {
     spShape.closePath();
     const spGeo = new THREE.ExtrudeGeometry(spShape, { depth: 0.48, bevelEnabled: false });
     spGeo.translate(0, 0, -0.24);
+    const uv = spGeo.attributes.uv;
+    const pos = spGeo.attributes.position;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, pos.getX(i) / 5, pos.getY(i) / 5);
+    }
+    uv.needsUpdate = true;
     const spMesh = new THREE.Mesh(spGeo, mats.siding);
-    spMesh.position.set(DIM.porchEndX, 9.0, 0);
+    spMesh.position.set(DIM.porchEndX, 9.7, 0);
     spMesh.rotation.y = -Math.PI * 0.5;
     spMesh.castShadow = true;
     spMesh.receiveShadow = true;
@@ -678,10 +685,10 @@ export function buildArchitecture(mats) {
 
   // 4c. North Wall of Orientation/Exhibition Space (Z=8.0, extending X=0..32.75 to Stairway)
   // Solid Door #3 (3'-6" x 7'-0") in NE corner opening OUTWARD (North) into Vestibule
-  // East of X=32.75 is open so basement stairs open directly into Vestibule
+  // Extended upward to 12.82 to intersect cleanly with the 12:12 North gable roof
   addWallWithOpenings(root, {
     x0: 0, z0: 8.0, x1: DIM.stairWallX, z1: 8.0,
-    y0: DIM.slabY, y1: 12.6,
+    y0: DIM.slabY, y1: 12.82,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 26.8, u1: 30.3, v0: DIM.slabY, v1: 7.5 }],
@@ -734,10 +741,10 @@ export function buildArchitecture(mats) {
   winBE.rotation.y = Math.PI * 0.5;
   root.add(winBE);
 
-  // 4f. North Wing East Wall: Vestibule section (Z=0..8.0) + Main Wing (Z=8.0..23.9, Window A)
+  // 4f. North Wing East Wall: Vestibule section (Z=0..8.0, extended to 9.7+2.0 slope) + Main Wing (Z=8.0..23.9, Window A)
   addWallWithOpenings(root, {
     x0: 37.5, z0: 0, x1: 37.5, z1: 8.0,
-    y0: DIM.slabY, y1: 9.0,
+    y0: DIM.slabY, y1: 9.7,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
   });
@@ -749,8 +756,14 @@ export function buildArchitecture(mats) {
     spShapeE.closePath();
     const spGeoE = new THREE.ExtrudeGeometry(spShapeE, { depth: 0.48, bevelEnabled: false });
     spGeoE.translate(0, 0, -0.24);
+    const uv = spGeoE.attributes.uv;
+    const pos = spGeoE.attributes.position;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, pos.getX(i) / 5, pos.getY(i) / 5);
+    }
+    uv.needsUpdate = true;
     const spMeshE = new THREE.Mesh(spGeoE, mats.siding);
-    spMeshE.position.set(37.5, 9.0, 0);
+    spMeshE.position.set(37.5, 9.7, 0);
     spMeshE.rotation.y = -Math.PI * 0.5;
     spMeshE.castShadow = true;
     spMeshE.receiveShadow = true;
@@ -923,6 +936,35 @@ export function buildArchitecture(mats) {
   exhibSeDoor.position.set(30.75, DIM.slabY, DIM.northWingEndZ - 0.25);
   exhibSeDoor.rotation.y = Math.PI;
   root.add(exhibSeDoor);
+
+  // Architectural wall lettering on North wall of Classroom ("Toth Financial Hall")
+  // Centered on the full classroom North wall (X=0..23.75 -> X=11.88), above chalkboard/screen top (Y=8.75)
+  {
+    const textCanvas = document.createElement('canvas');
+    textCanvas.width = 2048;
+    textCanvas.height = 256;
+    const tctx = textCanvas.getContext('2d');
+    tctx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+    tctx.font = '600 112px "New York", Georgia, "Times New Roman", serif';
+    tctx.fillStyle = '#243c2c';
+    tctx.textAlign = 'center';
+    tctx.textBaseline = 'middle';
+    tctx.fillText('Toth Financial Hall', textCanvas.width * 0.5, textCanvas.height * 0.52);
+
+    const textTex = new THREE.CanvasTexture(textCanvas);
+    textTex.colorSpace = THREE.SRGBColorSpace;
+    textTex.anisotropy = 8;
+    const textMat = new THREE.MeshBasicMaterial({
+      map: textTex,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+    const textMesh = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 0.92), textMat);
+    textMesh.position.set(11.88, 9.26, DIM.northWingEndZ + 0.02);
+    root.add(textMesh);
+  }
 
   // Full-Height Stairway Dividing Wall (X=32.75, Z=8.0..23.9): runs ALL THE WAY UP to the 12:12 vaulted ceiling
   addWallWithOpenings(root, {
