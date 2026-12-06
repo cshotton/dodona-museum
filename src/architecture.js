@@ -564,18 +564,18 @@ export function buildArchitecture(mats) {
     post.position.set(px, 0.42 + (DIM.porchBeamY - 0.42) * 0.5, 0.38);
     root.add(post);
   }
-  const porchBeam = makeBox(21.75, 0.85, 0.72, mats.trimWhite, 4);
-  porchBeam.position.set(21.75 * 0.5, DIM.porchBeamY + 0.425, 0.38);
+  const porchBeam = makeBox(21.75, 0.72, 0.72, mats.trimWhite, 4);
+  porchBeam.position.set(21.75 * 0.5, DIM.porchBeamY + 0.36, 0.38);
   root.add(porchBeam);
 
   // =========================================================
   // 4. EXTERIOR WALLS & PUNCHED OPENINGS (A101, A201, A202)
   // =========================================================
 
-  // 4a. Vestibule North Wall (Z=0, X=21.75..37.75), Window A
+  // 4a. Vestibule North Wall (Z=0, X=21.75..37.75), Window A (tucks cleanly under 3:12 shed roof)
   addWallWithOpenings(root, {
     x0: 21.75, z0: 0.25, x1: 37.75, z1: 0.25,
-    y0: DIM.slabY, y1: 9.2,
+    y0: DIM.slabY, y1: 9.0,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 6.2, u1: 8.7, v0: 2.6, v1: 7.27 }],
@@ -585,12 +585,29 @@ export function buildArchitecture(mats) {
   root.add(winANorth);
 
   // 4b. Vestibule West Wall (X=21.75, Z=0..8.0), Entry Door #3 (3'-6" x 7'-0")
+  // Kept below the 3:12 shed roof soffit (9.0' at Z=0 sloping up to 11.0' at Z=8.0)
   addWallWithOpenings(root, {
     x0: 21.75, z0: 0, x1: 21.75, z1: 8.0,
-    y0: DIM.slabY, y1: 10.6,
+    y0: DIM.slabY, y1: 9.0,
     matExterior: mats.siding, matInterior: mats.drywall,
     openings: [{ u0: 2.25, u1: 5.75, v0: DIM.slabY, v1: 7.5 }],
   });
+  // Sloped spandrel infill on Vestibule West Wall matching the 3:12 shed roof pitch
+  {
+    const spShape = new THREE.Shape();
+    spShape.moveTo(0, 0);
+    spShape.lineTo(8.0, 0);
+    spShape.lineTo(8.0, 2.0); // 8' * (3/12) = 2.0'
+    spShape.closePath();
+    const spGeo = new THREE.ExtrudeGeometry(spShape, { depth: 0.48, bevelEnabled: false });
+    spGeo.translate(0, 0, -0.24);
+    const spMesh = new THREE.Mesh(spGeo, mats.siding);
+    spMesh.position.set(21.75, 9.0, 0);
+    spMesh.rotation.y = -Math.PI * 0.5;
+    spMesh.castShadow = true;
+    spMesh.receiveShadow = true;
+    root.add(spMesh);
+  }
   const door3 = createDoor({ w: 3.5, h: 7.0, hasGlass: true, openAngle: 0.28, mats });
   door3.position.set(21.75, DIM.slabY, 4.0);
   door3.rotation.y = Math.PI * 0.5;
@@ -599,7 +616,7 @@ export function buildArchitecture(mats) {
   // 4c. North Wall of Exhibition Space (Z=8.0, X=0..37.75), open portal into Vestibule
   addWallWithOpenings(root, {
     x0: 0, z0: 8.0, x1: 37.75, z1: 8.0,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
+    y0: DIM.slabY, y1: 12.6,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [
@@ -648,13 +665,34 @@ export function buildArchitecture(mats) {
   winBE.rotation.y = Math.PI * 0.5;
   root.add(winBE);
 
-  // 4f. North Wing East Wall (X=37.5, Z=0..24.38), Window A centered on gable
+  // 4f. North Wing East Wall: Vestibule section (Z=0..8.0, tucked under 3:12 shed roof) + Main Wing (Z=8.0..24.38, Window A)
   addWallWithOpenings(root, {
-    x0: 37.5, z0: 0, x1: 37.5, z1: 24.38,
+    x0: 37.5, z0: 0, x1: 37.5, z1: 8.0,
+    y0: DIM.slabY, y1: 9.0,
+    matExterior: mats.siding, matInterior: mats.drywall,
+    flipFaces: true,
+  });
+  {
+    const spShapeE = new THREE.Shape();
+    spShapeE.moveTo(0, 0);
+    spShapeE.lineTo(8.0, 0);
+    spShapeE.lineTo(8.0, 2.0);
+    spShapeE.closePath();
+    const spGeoE = new THREE.ExtrudeGeometry(spShapeE, { depth: 0.48, bevelEnabled: false });
+    spGeoE.translate(0, 0, -0.24);
+    const spMeshE = new THREE.Mesh(spGeoE, mats.siding);
+    spMeshE.position.set(37.5, 9.0, 0);
+    spMeshE.rotation.y = -Math.PI * 0.5;
+    spMeshE.castShadow = true;
+    spMeshE.receiveShadow = true;
+    root.add(spMeshE);
+  }
+  addWallWithOpenings(root, {
+    x0: 37.5, z0: 8.0, x1: 37.5, z1: 24.38,
     y0: DIM.slabY, y1: DIM.gableEaveY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
-    openings: [{ u0: 14.94, u1: 17.44, v0: 2.6, v1: 7.27 }],
+    openings: [{ u0: 6.94, u1: 9.44, v0: 2.6, v1: 7.27 }],
   });
   const winAEast = createWindow({ w: 2.5, h: 4.67, cols: 2, rows: 3, mats });
   winAEast.position.set(37.5, (2.6 + 7.27) * 0.5, nMidZ);
@@ -703,13 +741,19 @@ export function buildArchitecture(mats) {
   root.add(bifold4.group);
   bifolds.push(bifold4);
 
-  // 4i. Recessed East Wall of Lobby & Restrooms (X=33.75, Z=24.38..42.17), Lobby Bi-Fold #1
+  // 4i. Recessed East Wall of Lobby (Z=24.38..33.9, under flat roof) & Restrooms (Z=33.9..42.17, under East Gable)
   addWallWithOpenings(root, {
-    x0: 33.75, z0: 24.38, x1: 33.75, z1: 42.17,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
+    x0: 33.75, z0: 24.38, x1: 33.75, z1: 33.9,
+    y0: DIM.slabY, y1: DIM.flatCeilingY,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
     openings: [{ u0: 0.75, u1: 8.75, v0: DIM.slabY, v1: 8.5 }],
+  });
+  addWallWithOpenings(root, {
+    x0: 33.75, z0: 33.9, x1: 33.75, z1: 42.17,
+    y0: DIM.slabY, y1: DIM.gableEaveY,
+    matExterior: mats.siding, matInterior: mats.drywall,
+    flipFaces: true,
   });
   const bifold1 = createBifoldUnit({ w: 8.0, h: 8.0, mats });
   bifold1.group.position.set(33.75, DIM.slabY, 24.38 + 4.75);
@@ -720,7 +764,7 @@ export function buildArchitecture(mats) {
   // Step-out wall at Z=24.38 connecting Stairwell East wall (37.5) to Lobby recessed wall (33.75)
   addWallWithOpenings(root, {
     x0: 33.75, z0: 24.38, x1: 37.5, z1: 24.38,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
+    y0: DIM.slabY, y1: 12.4,
     matExterior: mats.siding, matInterior: mats.drywall,
   });
 
@@ -782,10 +826,10 @@ export function buildArchitecture(mats) {
     matExterior: mats.siding,
   });
 
-  // East Wing West Wall above Flat Roof (X=23.75, Z=33.9..54.67, Y=11.0..12.88)
+  // East Wing West Wall above Flat Roof (X=23.75, Z=33.9..54.67, Y=11.0..12.6)
   addWallWithOpenings(root, {
     x0: 23.75, z0: 33.9, x1: 23.75, z1: 54.67,
-    y0: 10.9, y1: DIM.gableEaveY,
+    y0: 10.9, y1: 12.6,
     thickness: 0.45,
     matExterior: mats.siding, matInterior: mats.siding,
   });
@@ -798,7 +842,7 @@ export function buildArchitecture(mats) {
   // West half solid (0..13.0), East half wide open portal (13.0..23.75) into Lecture & Lobby
   addWallWithOpenings(root, {
     x0: 0, z0: 24.38, x1: 23.75, z1: 24.38,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
+    y0: DIM.slabY, y1: 12.4,
     thickness: 0.5,
     matExterior: mats.drywall, matInterior: mats.drywall,
     openings: [{ u0: 13.0, u1: 23.2, v0: DIM.slabY, v1: 9.2 }],
@@ -868,9 +912,9 @@ export function buildArchitecture(mats) {
     root.add(truss);
   }
 
-  // Vestibule Ceiling / Loft Floor (X=21.75..37.5, Z=0.5..8.0 at Y=10.4)
-  const loftFloor = makeBox(15.7, 0.35, 7.5, mats.drywall, 4);
-  loftFloor.position.set(29.6, 10.35, 4.25);
+  // Loft Floor over Stair Hall / East North Wing (Section 'C': X=21.75..33.2, Z=8.0..24.0 at Y=9.5)
+  const loftFloor = makeBox(11.4, 0.35, 16.0, mats.drywall, 4);
+  loftFloor.position.set(27.45, 9.5, 16.0);
   root.add(loftFloor);
 
   // =========================================================
@@ -878,12 +922,13 @@ export function buildArchitecture(mats) {
   // =========================================================
 
   // 7a. North Porch + Vestibule Shed Roof (3:12 pitch, X=-0.8..38.55, Z=-0.9..8.2)
+  // Seated cleanly on top of the Porch Beam (Y=9.39 at Z=0.38 -> Y=9.07 at Z=-0.9)
   addPitchedSlope(roofGroup, {
     widthX: 39.35,
     runZ: 9.1,
     riseY: 9.1 * (3 / 12),
     pitchAxis: 'z',
-    origin: new THREE.Vector3(18.88, DIM.porchBeamY + 0.55, -0.9),
+    origin: new THREE.Vector3(18.88, 9.48, -0.9),
     dirSign: 1,
     mats,
   });
@@ -963,7 +1008,7 @@ export function buildArchitecture(mats) {
 
   // 7e. Forest-Green Half-Round Gutters & Downspouts (matching Renderings & A103)
   const gutterSpecs = [
-    { x: 18.88, y: DIM.porchBeamY + 0.45, z: -0.95, len: 39.4, rotY: 0 }, // North Porch gutter
+    { x: 18.88, y: 9.35, z: -0.98, len: 39.4, rotY: 0 }, // North Porch gutter
     { x: 18.88, y: nEaveY - 0.1, z: nMidZ - nHalfRun - 0.1, len: 39.8, rotY: 0 }, // North Gable N gutter
     { x: 18.88, y: nEaveY - 0.1, z: nMidZ + nHalfRun + 0.1, len: 39.8, rotY: 0 }, // North Gable S gutter
     { x: 30.75 + eHalfRun + 0.1, y: eEaveY - 0.1, z: eMidZ, len: eLengthZ, rotY: Math.PI * 0.5 }, // East Wing E gutter
