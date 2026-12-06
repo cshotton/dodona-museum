@@ -1082,11 +1082,14 @@ export function buildArchitecture(mats) {
   }
 
   // Kitchen-to-Loft wooden access ladder (East side of Z=42.6 opening)
-  const ladderH = 9.4;
-  const ladderTilt = 0.22;
+  // Foot on Kitchen floor at Z=44.75 (Y=0.5), top resting at Loft edge Z=42.75 (Y=9.5)
+  const ladderRise = 9.0;
+  const ladderRun = 2.0;
+  const ladderLen = Math.hypot(ladderRun, ladderRise);
+  const ladderTilt = -Math.atan2(ladderRun, ladderRise); // top leans North (-Z) to loft edge
   for (const lx of [35.4, 36.8]) {
-    const rail = makeBox(0.14, ladderH, 0.24, mats.timber, 4);
-    rail.position.set(lx, DIM.slabY + ladderH * 0.48, DIM.restroomEndZ + 1.15);
+    const rail = makeBox(0.14, ladderLen, 0.24, mats.timber, 4);
+    rail.position.set(lx, DIM.slabY + ladderRise * 0.5, DIM.restroomEndZ + 1.15);
     rail.rotation.x = ladderTilt;
     root.add(rail);
   }
@@ -1095,8 +1098,8 @@ export function buildArchitecture(mats) {
     const rung = makeBox(1.4, 0.12, 0.14, mats.timber, 4);
     rung.position.set(
       36.1,
-      DIM.slabY + t * 9.0,
-      DIM.restroomEndZ + 2.15 - t * 2.0
+      DIM.slabY + t * ladderRise,
+      DIM.restroomEndZ + 2.15 - t * ladderRun
     );
     root.add(rung);
   }
