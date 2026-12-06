@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <title>Dodona Manor Welcome Center — 3D Architectural Fly-Through</title>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
@@ -64,10 +67,32 @@
       </button>
     </aside>
 
-    <!-- Small translucent restore button shown in upper-right when UI is hidden -->
-    <button id="btn-show-ui" class="show-ui-btn hidden" title="Show HUD controls (H)">
-      Show UI
-    </button>
+    <!-- Small translucent upper-right bar shown when full UI is hidden -->
+    <div id="hidden-toolbar" class="hidden-toolbar hidden">
+      <div class="hidden-mode-pills" role="group" aria-label="Touch navigation mode">
+        <button id="btn-mini-walk" class="mini-pill" data-mini-mode="walk" title="Walk / Fly with virtual joystick">
+          Walk
+        </button>
+        <button id="btn-mini-orbit" class="mini-pill" data-mini-mode="orbit" title="Orbit / Pan / Zoom with touch">
+          Orbit
+        </button>
+      </div>
+      <button id="btn-show-ui" class="show-ui-btn" title="Show HUD controls (H)">
+        Show UI
+      </button>
+    </div>
+
+    <!-- Touch Walk / Fly controls (virtual thumbstick + elevation rocker) -->
+    <div id="touch-walk-hud" class="touch-walk-hud hidden" aria-hidden="true">
+      <div id="joystick-base" class="joystick-base" title="Drag to move / strafe">
+        <div class="joystick-crosshair"></div>
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+      <div class="elev-rocker" aria-label="Elevation controls">
+        <button id="btn-elev-up" class="elev-btn" title="Ascend">▲</button>
+        <button id="btn-elev-down" class="elev-btn" title="Descend">▼</button>
+      </div>
+    </div>
 
     <!-- Bottom guided tour bar & room stops -->
     <nav class="hud-panel hud-bottom" aria-label="Guided tour stops">

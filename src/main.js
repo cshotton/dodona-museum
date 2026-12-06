@@ -142,9 +142,17 @@ applyLighting('afternoon');
 // =========================================================
 // 4. CONTROLS & NAVIGATION MODES (tour | walk | orbit)
 // =========================================================
+const isTouchDevice =
+  window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+document.body.classList.toggle('is-touch', isTouchDevice);
+
 const orbitControls = new OrbitControls(camera, renderer.domElement);
 orbitControls.enableDamping = true;
 orbitControls.dampingFactor = 0.07;
+orbitControls.touches = {
+  ONE: THREE.TOUCH.ROTATE,
+  TWO: THREE.TOUCH.DOLLY_PAN,
+};
 orbitControls.target.set(...TOUR_STOPS[0].target);
 orbitControls.enabled = false;
 
@@ -168,28 +176,44 @@ const camTween = {
 const currentLookTarget = new THREE.Vector3(...TOUR_STOPS[0].target);
 camera.lookAt(currentLookTarget);
 
-// Walk/Fly state + fallback mouse-drag look when pointer is not locked
+// Walk/Fly state + desktop mouse-drag look + multi-touch look
 const keys = new Set();
 let isDraggingLook = false;
 let lastMouse = { x: 0, y: 0 };
+let lookTouchId = null;
+let lastLookTouch = { x: 0, y: 0 };
 const euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
+// Virtual joystick & elevation rocker state
+const stickVec = { x: 0, y: 0 };
+let stickTouchId = null;
+let stickPointerId = null;
+let elevDir = 0;
+
 renderer.domElement.addEventListener('click', () => {
-  if (currentMode === 'walk' && !pointerLock.isLocked) {
-    pointerLock.lock();
+  if (currentMode === 'walk' && !isTouchDevice && !pointerLock.isLocked) {
+    try {
+      const req = renderer.domElement.requestPointerLock?.();
+      if (req && typeof req.catch === 'function') req.catch(() => {});
+    } catch {
+      // Drag-to-look fallback remains active when Pointer Lock is unavailable
+    }
   }
 });
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') return;
   if (currentMode === 'walk' && !pointerLock.isLocked) {
     isDraggingLook = true;
     lastMouse = { x: e.clientX, y: e.clientY };
   }
 });
-window.addEventListener('pointerup', () => {
+window.addEventListener('pointerup', (e) => {
+  if (e.pointerType === 'touch') return;
   isDraggingLook = false;
 });
 window.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
   if (currentMode === 'walk' && isDraggingLook && !pointerLock.isLocked) {
     const dx = e.clientX - lastMouse.x;
     const dy = e.clientY - lastMouse.y;
@@ -200,6 +224,57 @@ window.addEventListener('pointermove', (e) => {
     camera.quaternion.setFromEuler(euler);
   }
 });
+
+// Touch look & seamless Tour -> Orbit transition on canvas
+renderer.domElement.addEventListener(
+  'touchstart',
+  (e) => {
+    if (currentMode === 'tour') {
+      // Let touch users immediately orbit/pinch/pan without needing HUD buttons
+      setMode('orbit');
+      return;
+    }
+    if (currentMode === 'walk' && lookTouchId === null && e.changedTouches.length > 0) {
+      const t = e.changedTouches[0];
+      lookTouchId = t.identifier;
+      lastLookTouch = { x: t.clientX, y: t.clientY };
+    }
+  },
+  { passive: true }
+);
+
+window.addEventListener(
+  'touchmove',
+  (e) => {
+    if (currentMode === 'walk' && lookTouchId !== null) {
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookTouchId) {
+          const dx = t.clientX - lastLookTouch.x;
+          const dy = t.clientY - lastLookTouch.y;
+          lastLookTouch = { x: t.clientX, y: t.clientY };
+          euler.setFromQuaternion(camera.quaternion);
+          euler.y -= dx * 0.0045;
+          euler.x = Math.max(-Math.PI * 0.47, Math.min(Math.PI * 0.47, euler.x - dy * 0.0045));
+          camera.quaternion.setFromEuler(euler);
+          break;
+        }
+      }
+    }
+  },
+  { passive: true }
+);
+
+const clearLookTouch = (e) => {
+  if (lookTouchId === null) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookTouchId) {
+      lookTouchId = null;
+      break;
+    }
+  }
+};
+window.addEventListener('touchend', clearLookTouch, { passive: true });
+window.addEventListener('touchcancel', clearLookTouch, { passive: true });
 
 // =========================================================
 // 5. FLOATING 3D ROOM LABELS
@@ -301,13 +376,25 @@ function goToStop(idx, duration = 1.4) {
   camTween.endTarget.set(...stop.target);
 }
 
+const touchWalkHud = document.getElementById('touch-walk-hud');
+const hiddenToolbar = document.getElementById('hidden-toolbar');
+const miniModeBtns = document.querySelectorAll('.mini-pill');
+
+function syncTouchHud() {
+  touchWalkHud.classList.toggle('hidden', !(currentMode === 'walk' && isTouchDevice));
+  miniModeBtns.forEach((b) => {
+    b.classList.toggle('active', b.dataset.miniMode === currentMode);
+  });
+}
+
 function setMode(mode) {
   currentMode = mode;
   document.querySelectorAll('.mode-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
-  walkHintEl.classList.toggle('hidden', mode !== 'walk');
-  orbitHintEl.classList.toggle('hidden', mode !== 'orbit');
+  walkHintEl.classList.toggle('hidden', mode !== 'walk' || isTouchDevice);
+  orbitHintEl.classList.toggle('hidden', mode !== 'orbit' || isTouchDevice);
+  syncTouchHud();
 
   if (mode !== 'walk' && pointerLock.isLocked) {
     pointerLock.unlock();
@@ -378,10 +465,147 @@ let uiHidden = false;
 function setUiHidden(hidden) {
   uiHidden = hidden;
   document.body.classList.toggle('ui-hidden', hidden);
-  showUiBtn.classList.toggle('hidden', !hidden);
+  hiddenToolbar.classList.toggle('hidden', !hidden);
+  syncTouchHud();
 }
 document.getElementById('btn-hide-ui').addEventListener('click', () => setUiHidden(true));
 showUiBtn.addEventListener('click', () => setUiHidden(false));
+miniModeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => setMode(btn.dataset.miniMode));
+});
+
+// Virtual joystick interaction (supports multi-touch + pointer fallback)
+const joystickBase = document.getElementById('joystick-base');
+const joystickKnob = document.getElementById('joystick-knob');
+const maxStickR = 34;
+
+function updateStickFromClient(clientX, clientY) {
+  const rect = joystickBase.getBoundingClientRect();
+  const cx = rect.left + rect.width * 0.5;
+  const cy = rect.top + rect.height * 0.5;
+  let dx = clientX - cx;
+  let dy = clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxStickR) {
+    dx = (dx / dist) * maxStickR;
+    dy = (dy / dist) * maxStickR;
+  }
+  joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  const nx = dx / maxStickR;
+  const ny = dy / maxStickR;
+  const mag = Math.hypot(nx, ny);
+  if (mag < 0.08) {
+    stickVec.x = 0;
+    stickVec.y = 0;
+  } else {
+    stickVec.x = nx;
+    stickVec.y = ny;
+  }
+}
+
+function resetStick() {
+  stickTouchId = null;
+  stickPointerId = null;
+  stickVec.x = 0;
+  stickVec.y = 0;
+  joystickBase.classList.remove('active');
+  joystickKnob.style.transform = 'translate(0px, 0px)';
+}
+
+joystickBase.addEventListener(
+  'touchstart',
+  (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (stickTouchId === null && e.changedTouches.length > 0) {
+      const t = e.changedTouches[0];
+      stickTouchId = t.identifier;
+      joystickBase.classList.add('active');
+      updateStickFromClient(t.clientX, t.clientY);
+    }
+  },
+  { passive: false }
+);
+
+window.addEventListener(
+  'touchmove',
+  (e) => {
+    if (stickTouchId === null) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === stickTouchId) {
+        updateStickFromClient(t.clientX, t.clientY);
+        break;
+      }
+    }
+  },
+  { passive: true }
+);
+
+const endStickTouch = (e) => {
+  if (stickTouchId === null) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === stickTouchId) {
+      resetStick();
+      break;
+    }
+  }
+};
+window.addEventListener('touchend', endStickTouch, { passive: true });
+window.addEventListener('touchcancel', endStickTouch, { passive: true });
+
+// Pointer fallback for mouse/stylus testing of the joystick
+joystickBase.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') return;
+  e.stopPropagation();
+  stickPointerId = e.pointerId;
+  joystickBase.setPointerCapture(e.pointerId);
+  joystickBase.classList.add('active');
+  updateStickFromClient(e.clientX, e.clientY);
+});
+joystickBase.addEventListener('pointermove', (e) => {
+  if (e.pointerId === stickPointerId) updateStickFromClient(e.clientX, e.clientY);
+});
+joystickBase.addEventListener('pointerup', (e) => {
+  if (e.pointerId === stickPointerId) resetStick();
+});
+joystickBase.addEventListener('pointercancel', (e) => {
+  if (e.pointerId === stickPointerId) resetStick();
+});
+
+// Elevation rocker (▲ / ▼)
+const wireElevBtn = (id, dir) => {
+  const btn = document.getElementById(id);
+  const start = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    elevDir = dir;
+    btn.classList.add('active');
+  };
+  const stop = (e) => {
+    e.stopPropagation();
+    if (elevDir === dir) elevDir = 0;
+    btn.classList.remove('active');
+  };
+  btn.addEventListener('touchstart', start, { passive: false });
+  btn.addEventListener('touchend', stop, { passive: true });
+  btn.addEventListener('touchcancel', stop, { passive: true });
+  btn.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') start(e);
+  });
+  btn.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch') stop(e);
+  });
+  btn.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'touch') stop(e);
+  });
+};
+wireElevBtn('btn-elev-up', 1);
+wireElevBtn('btn-elev-down', -1);
+
+// Start phones cleanly with full HUD collapsed so the 3D scene isn't crowded
+if (isTouchDevice && window.innerWidth <= 768) {
+  setUiHidden(true);
+}
 
 // Keyboard shortcuts & movement
 window.addEventListener('keydown', (e) => {
@@ -445,8 +669,15 @@ function animate() {
     if (keys.has('KeyE') || keys.has('Space')) move.y += 0.7;
     if (keys.has('KeyQ') || keys.has('KeyC')) move.y -= 0.7;
 
-    if (move.lengthSq() > 0) {
-      move.normalize().multiplyScalar(speed * dt);
+    // Combine analog virtual joystick & elevation rocker
+    if (stickVec.y !== 0) move.addScaledVector(tmpDir, -stickVec.y);
+    if (stickVec.x !== 0) move.addScaledVector(tmpRight, stickVec.x);
+    if (elevDir !== 0) move.y += elevDir * 0.7;
+
+    const mag = move.length();
+    if (mag > 0) {
+      if (mag > 1) move.divideScalar(mag);
+      move.multiplyScalar(speed * dt);
       camera.position.add(move);
       camera.position.y = Math.max(-8.0, Math.min(85, camera.position.y));
     }
