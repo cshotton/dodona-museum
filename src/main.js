@@ -607,8 +607,51 @@ if (isTouchDevice && window.innerWidth <= 768) {
   setUiHidden(true);
 }
 
+// Settings modal (Classroom wall text override)
+const DEFAULT_WALL_TEXT = 'Gen. Marshall Hall';
+let currentWallText = DEFAULT_WALL_TEXT;
+const settingsModal = document.getElementById('settings-modal');
+const settingsForm = document.getElementById('settings-form');
+const wallTextInput = document.getElementById('input-wall-text');
+
+function openSettings() {
+  wallTextInput.value = currentWallText;
+  settingsModal.classList.remove('hidden');
+  keys.clear();
+  setTimeout(() => {
+    wallTextInput.focus();
+    wallTextInput.select();
+  }, 0);
+}
+
+function closeSettings() {
+  settingsModal.classList.add('hidden');
+}
+
+document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+document.getElementById('btn-cancel-settings').addEventListener('click', closeSettings);
+document.getElementById('btn-reset-settings').addEventListener('click', () => {
+  wallTextInput.value = DEFAULT_WALL_TEXT;
+  wallTextInput.focus();
+});
+settingsModal.addEventListener('click', (e) => {
+  if (e.target === settingsModal) closeSettings();
+});
+settingsForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nextText = wallTextInput.value.trim() || DEFAULT_WALL_TEXT;
+  currentWallText = nextText;
+  arch.setClassroomWallText(currentWallText);
+  closeSettings();
+});
+
 // Keyboard shortcuts & movement
 window.addEventListener('keydown', (e) => {
+  if (!settingsModal.classList.contains('hidden')) {
+    if (e.code === 'Escape') closeSettings();
+    return;
+  }
   keys.add(e.code);
   if (e.code === 'KeyH') {
     setUiHidden(!uiHidden);

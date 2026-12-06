@@ -314,28 +314,32 @@ function createBarnDoor({ w = 7.0, h = 7.0, mats }) {
   const trimT = 0.18;
   const halfW = w * 0.5;
 
-  // Outer perimeter casing
-  const top = makeBox(w + 0.3, trimT, 0.5, mats.forestGreen);
-  top.position.y = h + trimT * 0.5;
-  const left = makeBox(trimT, h, 0.5, mats.forestGreen);
-  left.position.set(-halfW - trimT * 0.5, h * 0.5, 0);
-  const right = makeBox(trimT, h, 0.5, mats.forestGreen);
-  right.position.set(halfW + trimT * 0.5, h * 0.5, 0);
+  // Outer perimeter casing (0.56 thick so trim sits 0.03' proud of 0.5' wall faces, slightly inset at reveal to prevent jamb z-fighting)
+  const casingDepth = 0.56;
+  const top = makeBox(w + 0.3, trimT, casingDepth, mats.forestGreen);
+  top.position.y = h + trimT * 0.5 - 0.02;
+  const left = makeBox(trimT, h, casingDepth, mats.forestGreen);
+  left.position.set(-halfW - trimT * 0.5 + 0.03, h * 0.5, 0);
+  const right = makeBox(trimT, h, casingDepth, mats.forestGreen);
+  right.position.set(halfW + trimT * 0.5 - 0.03, h * 0.5, 0);
   g.add(top, left, right);
 
-  // Two solid barn leaves with recessed lower panels & vertical board seams
+  // Two solid barn leaves + center astragal seal (no hairline light gap)
   for (const side of [-1, 1]) {
-    const leaf = makeBox(halfW - 0.03, h, 0.18, mats.forestGreen);
+    const leaf = makeBox(halfW, h, 0.2, mats.forestGreen);
     leaf.position.set(side * halfW * 0.5, h * 0.5, 0);
     g.add(leaf);
 
-    // Mid rail + top rail overlay for architectural relief
-    const midRail = makeBox(halfW - 0.06, 0.35, 0.24, mats.forestGreen);
+    // Mid rail + bottom rail overlay for architectural relief
+    const midRail = makeBox(halfW - 0.02, 0.35, 0.26, mats.forestGreen);
     midRail.position.set(side * halfW * 0.5, 3.1, 0);
-    const botRail = makeBox(halfW - 0.06, 0.4, 0.24, mats.forestGreen);
+    const botRail = makeBox(halfW - 0.02, 0.4, 0.26, mats.forestGreen);
     botRail.position.set(side * halfW * 0.5, 0.2, 0);
     g.add(midRail, botRail);
   }
+  const astragal = makeBox(0.08, h, 0.28, mats.forestGreen);
+  astragal.position.set(0, h * 0.5, 0);
+  g.add(astragal);
   return g;
 }
 
@@ -683,15 +687,18 @@ export function buildArchitecture(mats) {
   door3.rotation.y = Math.PI * 0.5;
   root.add(door3);
 
-  // 4c. North Wall of Orientation/Exhibition Space (Z=8.0, extending X=0..32.75 to Stairway)
-  // Solid Door #3 (3'-6" x 7'-0") in NE corner opening OUTWARD (North) into Vestibule
-  // Extended upward to 12.82 to intersect cleanly with the 12:12 North gable roof
+  // 4c. North Wall of Orientation/Exhibition Space & Stairwell Loft (Z=8.0, X=0..37.5)
+  // Solid Door #3 (3'-6" x 7'-0") in NE corner of Exhibit Space opening OUTWARD (North) into Vestibule
+  // Open 8'-0" high doorway (X=32.75..37.5, Y=0.5..8.5) from Vestibule to Stairwell; solid above 8'-0" for Loft
   addWallWithOpenings(root, {
-    x0: 0, z0: 8.0, x1: DIM.stairWallX, z1: 8.0,
+    x0: 0, z0: 8.0, x1: 37.5, z1: 8.0,
     y0: 0.4, y1: 12.82,
     matExterior: mats.siding, matInterior: mats.drywall,
     flipFaces: true,
-    openings: [{ u0: 26.8, u1: 30.3, v0: DIM.slabY, v1: 7.5 }],
+    openings: [
+      { u0: 26.8, u1: 30.3, v0: DIM.slabY, v1: 7.5 },
+      { u0: DIM.stairWallX, u1: 37.5, v0: DIM.slabY, v1: 8.5 },
+    ],
   });
   const exhibNeDoor = createDoor({ w: 3.5, h: 7.0, hasGlass: false, openAngle: 0.65, mats });
   exhibNeDoor.position.set(28.55, DIM.slabY, 8.0);
@@ -793,13 +800,13 @@ export function buildArchitecture(mats) {
   });
   const bifold7 = createBifoldUnit({ w: 10.0, h: 8.0, mats });
   bifold7.group.position.set(0.25, DIM.slabY, DIM.northWingEndZ + 8.5);
-  bifold7.group.rotation.y = Math.PI * 0.5;
+  bifold7.group.rotation.y = -Math.PI * 0.5; // local +Z faces West (outward onto apron)
   root.add(bifold7.group);
   bifolds.push(bifold7);
 
   const bifold6 = createBifoldUnit({ w: 10.0, h: 8.0, mats });
   bifold6.group.position.set(0.25, DIM.slabY, DIM.northWingEndZ + 22.0);
-  bifold6.group.rotation.y = Math.PI * 0.5;
+  bifold6.group.rotation.y = -Math.PI * 0.5; // local +Z faces West (outward onto apron)
   root.add(bifold6.group);
   bifolds.push(bifold6);
 
@@ -937,65 +944,116 @@ export function buildArchitecture(mats) {
   exhibSeDoor.rotation.y = Math.PI;
   root.add(exhibSeDoor);
 
-  // Architectural wall lettering on North wall of Classroom ("Toth Financial Hall")
+  // Architectural wall lettering on North wall of Classroom (default: "Gen. Marshall Hall")
   // Centered on the full classroom North wall (X=0..23.75 -> X=11.88), above chalkboard/screen top (Y=8.75)
-  {
-    const textCanvas = document.createElement('canvas');
-    textCanvas.width = 2048;
-    textCanvas.height = 256;
-    const tctx = textCanvas.getContext('2d');
+  const DEFAULT_WALL_TEXT = 'Gen. Marshall Hall';
+  const textCanvas = document.createElement('canvas');
+  textCanvas.width = 2048;
+  textCanvas.height = 256;
+  const tctx = textCanvas.getContext('2d');
+  const textTex = new THREE.CanvasTexture(textCanvas);
+  textTex.colorSpace = THREE.SRGBColorSpace;
+  textTex.anisotropy = 8;
+
+  function renderClassroomWallText(rawText) {
+    const label = (rawText || '').trim() || DEFAULT_WALL_TEXT;
     tctx.clearRect(0, 0, textCanvas.width, textCanvas.height);
-    tctx.font = '600 158px "New York", Georgia, "Times New Roman", serif';
+    let fontSize = 158;
+    tctx.font = `600 ${fontSize}px "New York", Georgia, "Times New Roman", serif`;
+    const measured = tctx.measureText(label).width;
+    if (measured > 1920) {
+      fontSize = Math.max(54, Math.floor(fontSize * (1920 / measured)));
+      tctx.font = `600 ${fontSize}px "New York", Georgia, "Times New Roman", serif`;
+    }
     tctx.fillStyle = '#243c2c';
     tctx.textAlign = 'center';
     tctx.textBaseline = 'middle';
-    tctx.fillText('Toth Financial Hall', textCanvas.width * 0.5, textCanvas.height * 0.52);
-
-    const textTex = new THREE.CanvasTexture(textCanvas);
-    textTex.colorSpace = THREE.SRGBColorSpace;
-    textTex.anisotropy = 8;
-    const textMat = new THREE.MeshBasicMaterial({
-      map: textTex,
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-    });
-    const textMesh = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 0.96), textMat);
-    textMesh.position.set(11.88, 9.26, DIM.northWingEndZ + 0.02);
-    root.add(textMesh);
+    tctx.fillText(label, textCanvas.width * 0.5, textCanvas.height * 0.52);
+    textTex.needsUpdate = true;
   }
 
-  // Full-Height Stairway Dividing Wall (X=32.75, Z=8.0..23.9): runs ALL THE WAY UP to the 12:12 vaulted ceiling
+  renderClassroomWallText(DEFAULT_WALL_TEXT);
+  const textMat = new THREE.MeshBasicMaterial({
+    map: textTex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const textMesh = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 0.96), textMat);
+  textMesh.position.set(11.88, 9.26, DIM.northWingEndZ + 0.02);
+  root.add(textMesh);
+
+  // Stairway Dividing Wall (X=32.75, Z=8.0..23.9): runs ONLY to the 8'-0" ceiling (Y=8.5)
+  // Above 8'-0" is open to the Exhibit Space, forming an open exhibit loft over the stairwell (no railing/ladder)
   addWallWithOpenings(root, {
     x0: DIM.stairWallX, z0: 8.0, x1: DIM.stairWallX, z1: DIM.northWingEndZ,
-    y0: DIM.slabY, y1: DIM.gableEaveY,
+    y0: DIM.slabY, y1: 8.5,
     thickness: 0.46,
     matExterior: mats.drywall, matInterior: mats.drywall,
   });
-  addGableTriangle(root, {
-    spanWidth: nSpan, peakHeight: nPeak - 0.2,
-    thickness: 0.46,
-    position: new THREE.Vector3(DIM.stairWallX, DIM.gableEaveY, nMidZ),
-    rotationY: Math.PI * 0.5,
-    matExterior: mats.drywall,
-  });
 
-  // SHVS Closet at South end of Stairway (Z=22.6..23.9, X=32.75..37.5)
+  // SHVS Recessed Bookshelf Niche at South end of Stairway (Z=22.6..23.9, X=32.75..37.5) facing South into Lobby
   addWallWithOpenings(root, {
     x0: DIM.stairWallX, z0: 22.6, x1: 37.5, z1: 22.6,
-    y0: DIM.slabY, y1: 8.8, thickness: 0.35,
+    y0: DIM.slabY, y1: 8.5, thickness: 0.35,
     matExterior: mats.drywall, matInterior: mats.drywall,
   });
   addWallWithOpenings(root, {
     x0: DIM.stairWallX, z0: DIM.northWingEndZ - 0.25, x1: 37.5, z1: DIM.northWingEndZ - 0.25,
-    y0: DIM.slabY, y1: 8.8, thickness: 0.35,
+    y0: DIM.slabY, y1: 12.4, thickness: 0.35,
     matExterior: mats.drywall, matInterior: mats.drywall,
-    openings: [{ u0: 0.8, u1: 3.8, v0: DIM.slabY, v1: 7.5 }],
+    openings: [{ u0: 0.6, u1: 4.1, v0: 0.85, v1: 7.5 }],
   });
-  const shvsDoor = createDoor({ w: 3.0, h: 7.0, hasGlass: false, openAngle: 0.15, mats });
-  shvsDoor.position.set(DIM.stairWallX + 2.3, DIM.slabY, DIM.northWingEndZ - 0.25);
-  root.add(shvsDoor);
+  // Bookshelf trim & 4 wooden shelves inside SHVS recess
+  const shvsBoxW = 3.5;
+  const shvsCenterX = DIM.stairWallX + 2.35;
+  const shvsBackZ = 22.8;
+  for (const sy of [0.9, 2.5, 4.1, 5.7, 7.35]) {
+    const shelf = makeBox(shvsBoxW, 0.12, 0.9, mats.timber, 4);
+    shelf.position.set(shvsCenterX, sy, 23.22);
+    root.add(shelf);
+  }
+  for (const sx of [shvsCenterX - shvsBoxW * 0.5 + 0.06, shvsCenterX + shvsBoxW * 0.5 - 0.06]) {
+    const side = makeBox(0.12, 6.55, 0.9, mats.timber, 4);
+    side.position.set(sx, 4.15, 23.22);
+    root.add(side);
+  }
+  // Notional books/archival binders on the shelves
+  const bookColors = [mats.forestGreen, mats.exhibitGraphic, mats.flatFascia, mats.plaqueGold];
+  for (let row = 0; row < 3; row++) {
+    const baseY = 2.56 + row * 1.6;
+    for (let b = 0; b < 6; b++) {
+      const bh = 0.72 + ((row + b) % 3) * 0.14;
+      const book = makeBox(0.22, bh, 0.55, bookColors[(row + b) % bookColors.length], 2);
+      book.position.set(shvsCenterX - 1.25 + b * 0.48, baseY + bh * 0.5, shvsBackZ + 0.38);
+      root.add(book);
+    }
+  }
+
+  // 8'-0" Ceilings over Vestibule (Z=0..8.0) and Stairwell Loft Deck (Z=8.0..23.9)
+  // Placed in roofGroup so Cutaway Roof reveals Vestibule & Stairs cleanly from overhead
+  const vestibuleCeiling = makeBox(12.8, 0.25, 7.6, mats.drywall, 4);
+  vestibuleCeiling.position.set(31.0, 8.625, 4.1);
+  roofGroup.add(vestibuleCeiling);
+
+  const stairwellLoftDeck = makeBox(4.6, 0.35, 15.6, mats.pineFloor, 4);
+  stairwellLoftDeck.position.set(35.05, 8.675, 15.9);
+  roofGroup.add(stairwellLoftDeck);
+  const stairwellCeilingUnderside = makeBox(4.5, 0.1, 15.5, mats.drywall, 4);
+  stairwellCeilingUnderside.position.set(35.05, 8.48, 15.9);
+  roofGroup.add(stairwellCeilingUnderside);
+
+  // Static museum display pedestals on the open stairwell loft (viewed from Exhibit floor level)
+  for (const lz of [12.8, 19.0]) {
+    const ped = makeBox(1.8, 2.2, 1.8, mats.timber, 4);
+    ped.position.set(35.0, 8.85 + 1.1, lz);
+    const vitrine = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.3, 1.6), mats.glass);
+    vitrine.position.set(35.0, 8.85 + 2.85, lz);
+    const artifact = makeBox(0.9, 0.55, 0.7, mats.plaqueGold, 2);
+    artifact.position.set(35.0, 8.85 + 2.48, lz);
+    roofGroup.add(ped, vitrine, artifact);
+  }
 
   // Small Duct Chase in NE corner of Lecture/Demonstration Area (X=21.75..23.75, Z=23.9..27.2)
   const ductChase = makeBox(2.0, DIM.flatCeilingY - DIM.slabY, 3.3, mats.drywall, 4);
@@ -1279,6 +1337,9 @@ export function buildArchitecture(mats) {
         s.material.opacity = enabled ? 0.24 : 1.0;
         s.material.needsUpdate = true;
       }
+    },
+    setClassroomWallText(text) {
+      renderClassroomWallText(text);
     },
   };
 }

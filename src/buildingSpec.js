@@ -87,9 +87,9 @@ export const TOUR_STOPS = [
   {
     id: 'exhibition',
     title: 'Orientation & Exhibition Hall',
-    desc: '31\'-8" × 14\'-10" gallery with exposed timber trusses, NE vestibule door & SE glass lobby entry',
+    desc: '31\'-8" × 14\'-10" gallery with exposed timber trusses & open exhibit loft over the stairwell',
     pos: [5.0, 6.2, 15.8],
-    target: [29.0, 5.8, 16.5],
+    target: [29.0, 7.2, 16.5],
   },
   {
     id: 'lobby',
@@ -107,8 +107,8 @@ export const TOUR_STOPS = [
   },
   {
     id: 'toth-hall-sw',
-    title: 'Toth Financial Hall (SW View)',
-    desc: 'From the SW classroom corner looking across seating toward Toth Financial Hall & the Lobby glass door',
+    title: 'Classroom (SW View)',
+    desc: 'From the SW classroom corner looking across seating toward the North wall lettering & Lobby glass door',
     pos: [3.2, 5.8, 52.0],
     target: [14.5, 5.4, 27.5],
   },

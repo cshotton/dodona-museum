@@ -16,10 +16,16 @@
     <header class="hud-panel hud-top-left">
       <div class="brand-row">
         <div class="brand-badge">GCMIC</div>
-        <div>
+        <div class="brand-text">
           <h1>Dodona Manor Welcome Center</h1>
           <p class="subtitle">George C. Marshall International Center · 3D Architectural Tour</p>
         </div>
+        <button id="btn-open-settings" class="gear-btn" title="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
       </div>
 
       <div class="mode-tabs" role="tablist" aria-label="Camera navigation mode">
@@ -129,6 +135,35 @@
     <!-- Orbit hint -->
     <div id="orbit-hint" class="walk-hint hidden">
       <p><strong>Left-drag</strong> orbit · <strong>Right-drag</strong> pan · <strong>Scroll</strong> zoom · Use <em>Cutaway Roof</em> to inspect rooms</p>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <form id="settings-form" class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-title">Settings</h2>
+          <button type="button" id="btn-close-settings" class="modal-close" aria-label="Close settings">✕</button>
+        </div>
+        <div class="modal-body">
+          <label for="input-wall-text" class="field-label">Classroom Wall Text</label>
+          <input
+            id="input-wall-text"
+            type="text"
+            class="field-input"
+            maxlength="64"
+            placeholder="Gen. Marshall Hall"
+            value="Gen. Marshall Hall"
+          />
+          <p class="field-help">Displayed in serif lettering on the north wall of the classroom. Leave blank to restore "Gen. Marshall Hall".</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-reset-settings" class="nav-btn">Reset Default</button>
+          <div class="modal-footer-right">
+            <button type="button" id="btn-cancel-settings" class="nav-btn">Cancel</button>
+            <button type="submit" id="btn-save-settings" class="nav-btn primary">Save</button>
+          </div>
+        </div>
+      </form>
     </div>
 
     <script type="module" src="/src/main.js"></script>
