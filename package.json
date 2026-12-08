@@ -7,7 +7,7 @@
     "dev": "vite --port 5173",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "deploy": "vite build && cp -R dist/. /Users/cshotton/Documents/kilroypublic/webwidgets/dodona/"
+    "deploy": "vite build && mkdir -p /Users/cshotton/Documents/kilroypublic/webwidgets/dodona && rsync -a --delete dist/ /Users/cshotton/Documents/kilroypublic/webwidgets/dodona/"
   },
   "dependencies": {
     "three": "^0.170.0"
